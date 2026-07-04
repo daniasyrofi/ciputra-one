@@ -16,6 +16,9 @@ class UnitInfo {
     required this.subtitle,
     required this.badge,
     required this.hasBill,
+    required this.houseImage,
+    this.logoAsset,
+    this.logoText,
   });
 
   final String id;
@@ -23,6 +26,13 @@ class UnitInfo {
   final String subtitle;
   final String badge;
   final bool hasBill;
+
+  /// Building render blended into the card's right side.
+  final String houseImage;
+
+  /// Brand mark: an image when available, else a text wordmark.
+  final String? logoAsset;
+  final String? logoText;
 }
 
 const units = [
@@ -32,6 +42,8 @@ const units = [
     subtitle: 'Citra Sentul Raya • AD/23',
     badge: 'UNIT OWNER',
     hasBill: true,
+    houseImage: 'assets/images/hero_house.png',
+    logoAsset: 'assets/images/logo_citra_sentul.png',
   ),
   UnitInfo(
     id: 'citra-towers',
@@ -39,6 +51,8 @@ const units = [
     subtitle: 'North Tower • 18/F',
     badge: 'TENANT',
     hasBill: false,
+    houseImage: 'assets/images/citra_towers.jpg',
+    logoText: 'CITRA TOWERS',
   ),
 ];
 
@@ -210,7 +224,7 @@ class HeroUnitCard extends StatelessWidget {
                       ).createShader(rect),
                       blendMode: BlendMode.dstIn,
                       child: Image.asset(
-                        'assets/images/hero_house.png',
+                        unit.houseImage,
                         height: 161,
                         fit: BoxFit.contain,
                       ),
@@ -225,10 +239,16 @@ class HeroUnitCard extends StatelessWidget {
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            Image.asset(
-                              'assets/images/logo_citra_sentul.png',
-                              height: 20,
-                            ),
+                            if (unit.logoAsset != null)
+                              Image.asset(unit.logoAsset!, height: 20)
+                            else
+                              Text(
+                                unit.logoText ?? '',
+                                style: AppText.caption1Em.copyWith(
+                                  color: Colors.white,
+                                  letterSpacing: 2.4,
+                                ),
+                              ),
                             Container(
                               padding: const EdgeInsets.symmetric(
                                   horizontal: 8, vertical: 5),

@@ -4,7 +4,7 @@ import 'package:flutter/widgets.dart';
 class AppState extends ChangeNotifier {
   bool billPaid = false;
   bool notificationsRead = false;
-  String location = 'Ciputra Sentul';
+  String location = 'Citra Sentul Raya';
   int activeUnit = 0;
   final Set<String> saved = {};
 

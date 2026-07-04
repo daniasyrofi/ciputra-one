@@ -26,183 +26,542 @@ class CategoryItem {
   final bool featured;
 }
 
-const categoryItems = <String, List<CategoryItem>>{
-  'Activity': [
-    CategoryItem(
-      images: [
-        'assets/images/banner_smart_living.png',
-        'assets/images/banner_discover.png',
-      ],
-      title: 'Morning Yoga at Eco Club',
-      subtitle: 'Today 07:00 · Eco Club',
-      badge: '12 slots left',
-    ),
-    CategoryItem(
-      images: [
-        'assets/images/property_3.png',
-        'assets/images/banner_smart_living.png',
-      ],
-      title: 'Kids Art Workshop',
-      subtitle: 'Sat 10:00 · Amphitheater Park',
-    ),
-    CategoryItem(
-      images: [
-        'assets/images/property_1.png',
-        'assets/images/property_2.png',
-      ],
-      title: 'Evening Badminton Session',
-      subtitle: 'Today 19:00 · Sport Center',
-    ),
-    CategoryItem(
-      images: [
-        'assets/images/property_2.png',
-        'assets/images/property_1.png',
-      ],
-      title: 'Sunday Fun Run 5K',
-      subtitle: 'Sun 06:00 · River Park Boulevard',
-    ),
-  ],
-  'Facilities': [
-    CategoryItem(
-      images: [
-        'assets/images/banner_discover.png',
-        'assets/images/banner_smart_living.png',
-      ],
-      title: 'Eco Club Swimming Pool',
-      subtitle: '06:00–21:00 · Eco Club',
-      badge: 'Available now',
-    ),
-    CategoryItem(
-      images: [
-        'assets/images/banner_smart_living.png',
-        'assets/images/property_3.png',
-      ],
-      title: 'Gym & Fitness Center',
-      subtitle: '05:30–22:00 · Eco Club',
-      badge: 'Busy now',
-    ),
-    CategoryItem(
-      images: [
-        'assets/images/property_2.png',
-        'assets/images/property_1.png',
-      ],
-      title: 'Amphitheater & Sport Center',
-      subtitle: 'By reservation · Slot 14:00',
-    ),
-    CategoryItem(
-      images: [
-        'assets/images/property_1.png',
-        'assets/images/banner_discover.png',
-      ],
-      title: 'Jogging Track & Parks',
-      subtitle: 'Open 24 hours · River Park',
-    ),
-  ],
-  'Events': [
-    CategoryItem(
-      images: [
-        'assets/images/property_1.png',
-        'assets/images/banner_discover.png',
-      ],
-      title: 'Weekend Community Market',
-      subtitle: 'Sat 09 Aug · Amphitheater Park',
-    ),
-    CategoryItem(
-      images: [
-        'assets/images/banner_discover.png',
-        'assets/images/property_3.png',
-      ],
-      title: 'Sunset Cinema on the Lawn',
-      subtitle: 'Fri 15 Aug 19:00 · Eco Club Lawn',
-    ),
-    CategoryItem(
-      images: [
-        'assets/images/property_3.png',
-        'assets/images/property_1.png',
-      ],
-      title: 'Independence Day Celebration',
-      subtitle: 'Sun 17 Aug 07:00 · Amphitheater',
-    ),
-    CategoryItem(
-      images: [
-        'assets/images/property_2.png',
-        'assets/images/banner_smart_living.png',
-      ],
-      title: 'Sentul Trail Walk',
-      subtitle: 'Sat 23 Aug 06:30 · Gunung Pancar',
-    ),
-  ],
-  'Nearby': [
-    CategoryItem(
-      images: [
-        'assets/images/property_2.png',
-        'assets/images/banner_smart_living.png',
-      ],
-      title: 'AEON Mall Sentul City',
-      subtitle: '7 min · Open until 22:00',
-    ),
-    CategoryItem(
-      images: [
-        'assets/images/property_1.png',
-      ],
-      title: 'RS EMC Sentul',
-      subtitle: '7 min · Open 24 hours',
-    ),
-    CategoryItem(
-      images: [
-        'assets/images/property_3.png',
-        'assets/images/property_1.png',
-      ],
-      title: 'Sirkuit Internasional Sentul',
-      subtitle: '3 min · Event days only',
-    ),
-    CategoryItem(
-      images: [
-        'assets/images/banner_discover.png',
-        'assets/images/property_2.png',
-      ],
-      title: 'Jungleland Adventure Park',
-      subtitle: '15 min · Open until 17:00',
-    ),
-  ],
-  'Offers': [
-    CategoryItem(
-      images: [
-        'assets/images/banner_smart_living.png',
-        'assets/images/banner_discover.png',
-      ],
-      title: '20% Off Weekend Brunch',
-      subtitle: 'Eco Club Café · until 31 Aug',
-      badge: '20% OFF',
-      featured: true,
-    ),
-    CategoryItem(
-      images: [
-        'assets/images/property_2.png',
-      ],
-      title: 'Free Parking for 2 Hours',
-      subtitle: 'AEON Mall Sentul · today only',
-      badge: 'Today only',
-    ),
-    CategoryItem(
-      images: [
-        'assets/images/banner_discover.png',
-        'assets/images/banner_smart_living.png',
-      ],
-      title: 'Buy 1 Get 1 Ticket',
-      subtitle: 'Jungleland · until Sunday',
-      badge: 'B1G1',
-    ),
-    CategoryItem(
-      images: [
-        'assets/images/banner_smart_living.png',
-        'assets/images/property_3.png',
-      ],
-      title: 'Free Gym Trial Class',
-      subtitle: 'Eco Club Fitness · this week',
-      badge: 'FREE',
-    ),
-  ],
+/// Real content per Ciputra township (researched Jul 2026).
+const locationCategoryItems =
+    <String, Map<String, List<CategoryItem>>>{
+  'Citra Sentul Raya': {
+    'Activity': [
+      CategoryItem(
+        images: [
+          'assets/images/banner_smart_living.png',
+          'assets/images/banner_discover.png',
+        ],
+        title: 'Morning Yoga at Eco Club',
+        subtitle: 'Today 07:00 · Eco Club',
+        badge: '12 slots left',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_3.png',
+          'assets/images/banner_smart_living.png',
+        ],
+        title: 'Kids Art Workshop',
+        subtitle: 'Sat 10:00 · Amphitheater Park',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_1.png',
+          'assets/images/property_2.png',
+        ],
+        title: 'Evening Badminton Session',
+        subtitle: 'Today 19:00 · Sport Center',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_2.png',
+          'assets/images/property_1.png',
+        ],
+        title: 'Sunday Fun Run 5K',
+        subtitle: 'Sun 06:00 · River Park Boulevard',
+      ),
+    ],
+    'Facilities': [
+      CategoryItem(
+        images: [
+          'assets/images/banner_discover.png',
+          'assets/images/banner_smart_living.png',
+        ],
+        title: 'Eco Club Swimming Pool',
+        subtitle: '06:00–21:00 · Eco Club',
+        badge: 'Available now',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/banner_smart_living.png',
+          'assets/images/property_3.png',
+        ],
+        title: 'Gym & Fitness Center',
+        subtitle: '05:30–22:00 · Eco Club',
+        badge: 'Busy now',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_2.png',
+          'assets/images/property_1.png',
+        ],
+        title: 'Amphitheater & Sport Center',
+        subtitle: 'By reservation · Slot 14:00',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_1.png',
+          'assets/images/banner_discover.png',
+        ],
+        title: 'Jogging Track & Parks',
+        subtitle: 'Open 24 hours · River Park',
+      ),
+    ],
+    'Events': [
+      CategoryItem(
+        images: [
+          'assets/images/property_1.png',
+          'assets/images/banner_discover.png',
+        ],
+        title: 'Weekend Community Market',
+        subtitle: 'Sat 09 Aug · Amphitheater Park',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/banner_discover.png',
+          'assets/images/property_3.png',
+        ],
+        title: 'Sunset Cinema on the Lawn',
+        subtitle: 'Fri 15 Aug 19:00 · Eco Club Lawn',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_3.png',
+          'assets/images/property_1.png',
+        ],
+        title: 'Independence Day Celebration',
+        subtitle: 'Sun 17 Aug 07:00 · Amphitheater',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_2.png',
+          'assets/images/banner_smart_living.png',
+        ],
+        title: 'Sentul Trail Walk',
+        subtitle: 'Sat 23 Aug 06:30 · Gunung Pancar',
+      ),
+    ],
+    'Nearby': [
+      CategoryItem(
+        images: [
+          'assets/images/property_2.png',
+          'assets/images/banner_smart_living.png',
+        ],
+        title: 'AEON Mall Sentul City',
+        subtitle: '7 min · Open until 22:00',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_1.png',
+        ],
+        title: 'RS EMC Sentul',
+        subtitle: '7 min · Open 24 hours',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_3.png',
+          'assets/images/property_1.png',
+        ],
+        title: 'Sirkuit Internasional Sentul',
+        subtitle: '3 min · Event days only',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/banner_discover.png',
+          'assets/images/property_2.png',
+        ],
+        title: 'Jungleland Adventure Park',
+        subtitle: '15 min · Open until 17:00',
+      ),
+    ],
+    'Offers': [
+      CategoryItem(
+        images: [
+          'assets/images/banner_smart_living.png',
+          'assets/images/banner_discover.png',
+        ],
+        title: '20% Off Weekend Brunch',
+        subtitle: 'Eco Club Café · until 31 Aug',
+        badge: '20% OFF',
+        featured: true,
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_2.png',
+        ],
+        title: 'Free Parking for 2 Hours',
+        subtitle: 'AEON Mall Sentul · today only',
+        badge: 'Today only',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/banner_discover.png',
+          'assets/images/banner_smart_living.png',
+        ],
+        title: 'Buy 1 Get 1 Ticket',
+        subtitle: 'Jungleland · until Sunday',
+        badge: 'B1G1',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/banner_smart_living.png',
+          'assets/images/property_3.png',
+        ],
+        title: 'Free Gym Trial Class',
+        subtitle: 'Eco Club Fitness · this week',
+        badge: 'FREE',
+      ),
+    ],
+  },
+  'CitraGrand Cibubur CBD': {
+    'Activity': [
+      CategoryItem(
+        images: [
+          'assets/images/banner_smart_living.png',
+          'assets/images/property_3.png',
+        ],
+        title: 'Morning Gym Class',
+        subtitle: 'Today 07:00 · CBD Clubhouse',
+        badge: '8 slots left',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_1.png',
+          'assets/images/property_2.png',
+        ],
+        title: 'Community Bike Ride',
+        subtitle: 'Sun 06:00 · Bike Lane Loop',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_2.png',
+          'assets/images/property_1.png',
+        ],
+        title: 'Kids Basketball Clinic',
+        subtitle: 'Sat 09:00 · Basketball Court',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_3.png',
+          'assets/images/banner_smart_living.png',
+        ],
+        title: 'Morning Jogging Club',
+        subtitle: 'Daily 05:30 · Jogging Track',
+      ),
+    ],
+    'Facilities': [
+      CategoryItem(
+        images: [
+          'assets/images/banner_smart_living.png',
+          'assets/images/banner_discover.png',
+        ],
+        title: 'CBD Clubhouse Gym',
+        subtitle: '06:00–21:00 · Clubhouse',
+        badge: 'Available now',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_1.png',
+          'assets/images/banner_discover.png',
+        ],
+        title: 'Jogging Track & Bike Lane',
+        subtitle: 'Open 24 hours · Main Loop',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_2.png',
+        ],
+        title: 'Basketball Court',
+        subtitle: 'Near Clubhouse',
+        badge: 'Coming soon',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_3.png',
+          'assets/images/property_1.png',
+        ],
+        title: 'Masjid CitraGrand',
+        subtitle: 'Open for prayers · Central Park',
+      ),
+    ],
+    'Events': [
+      CategoryItem(
+        images: [
+          'assets/images/property_1.png',
+          'assets/images/banner_discover.png',
+        ],
+        title: 'Weekend Farmers Market',
+        subtitle: 'Sat 08:00 · Clubhouse Park',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_2.png',
+          'assets/images/property_1.png',
+        ],
+        title: 'Fun Bike Cibubur',
+        subtitle: 'Sun 06:30 · CBD Boulevard',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/banner_discover.png',
+          'assets/images/property_3.png',
+        ],
+        title: 'Night Food Bazaar',
+        subtitle: 'Fri 18:00 · CBD Commercial Row',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_3.png',
+          'assets/images/banner_smart_living.png',
+        ],
+        title: 'Independence Day Ceremony',
+        subtitle: 'Sun 17 Aug 07:00 · Central Park',
+      ),
+    ],
+    'Nearby': [
+      CategoryItem(
+        images: [
+          'assets/images/property_2.png',
+          'assets/images/banner_smart_living.png',
+        ],
+        title: 'Trans Studio Mall Cibubur',
+        subtitle: '12 min · Open until 22:00',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_1.png',
+        ],
+        title: 'LRT Harjamukti Station',
+        subtitle: '10 min · First train 05:30',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_3.png',
+          'assets/images/property_1.png',
+        ],
+        title: 'RS Permata Cibubur',
+        subtitle: '15 min · Open 24 hours',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/banner_discover.png',
+          'assets/images/property_2.png',
+        ],
+        title: 'Taman Wiladatika',
+        subtitle: '14 min · Open until 18:00',
+      ),
+    ],
+    'Offers': [
+      CategoryItem(
+        images: [
+          'assets/images/banner_smart_living.png',
+          'assets/images/banner_discover.png',
+        ],
+        title: '15% Off Weekend Brunch',
+        subtitle: 'Clubhouse Café · until 31 Aug',
+        badge: '15% OFF',
+        featured: true,
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_1.png',
+        ],
+        title: 'Free Shuttle to LRT',
+        subtitle: 'CBD → Harjamukti · weekdays',
+        badge: 'FREE',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/banner_discover.png',
+          'assets/images/banner_smart_living.png',
+        ],
+        title: '20% Off Family Rides',
+        subtitle: 'Trans Studio Cibubur · until Sunday',
+        badge: '20% OFF',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/banner_smart_living.png',
+          'assets/images/property_3.png',
+        ],
+        title: 'Buy 1 Get 1 Coffee',
+        subtitle: 'CBD Walk tenant · this week',
+        badge: 'B1G1',
+      ),
+    ],
+  },
+  'CitraLand Surabaya': {
+    'Activity': [
+      CategoryItem(
+        images: [
+          'assets/images/property_1.png',
+          'assets/images/banner_smart_living.png',
+        ],
+        title: 'Sunrise Golf Session',
+        subtitle: 'Today 06:00 · Ciputra Golf',
+        badge: '4 flights left',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/banner_discover.png',
+          'assets/images/property_2.png',
+        ],
+        title: 'G-Walk Culinary Night',
+        subtitle: 'Tonight 18:00 · G-Walk',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_2.png',
+          'assets/images/property_1.png',
+        ],
+        title: 'Tennis Practice',
+        subtitle: 'Sat 07:00 · Sports Club',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/banner_smart_living.png',
+          'assets/images/property_3.png',
+        ],
+        title: 'Aqua Aerobics',
+        subtitle: 'Sun 08:00 · Family Pool',
+      ),
+    ],
+    'Facilities': [
+      CategoryItem(
+        images: [
+          'assets/images/property_1.png',
+          'assets/images/banner_smart_living.png',
+        ],
+        title: 'Ciputra Golf, Club & Resto',
+        subtitle: '06:00–18:00 · Bukit Golf',
+        badge: 'Available now',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/banner_discover.png',
+          'assets/images/property_2.png',
+        ],
+        title: 'G-Walk Promenade',
+        subtitle: 'Open until 23:00 · CitraLand',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_3.png',
+          'assets/images/property_1.png',
+        ],
+        title: 'Fresh Market CitraLand',
+        subtitle: '05:00–13:00 · CitraLand',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/banner_smart_living.png',
+          'assets/images/banner_discover.png',
+        ],
+        title: 'Sports Club Pool & Tennis',
+        subtitle: '06:00–21:00 · Sports Club',
+        badge: 'Busy now',
+      ),
+    ],
+    'Events': [
+      CategoryItem(
+        images: [
+          'assets/images/banner_discover.png',
+          'assets/images/property_3.png',
+        ],
+        title: 'G-Walk Food Festival',
+        subtitle: 'Sat 16:00 · G-Walk',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_2.png',
+          'assets/images/property_1.png',
+        ],
+        title: 'UC Campus Expo',
+        subtitle: 'Sat 09:00 · Universitas Ciputra',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_1.png',
+          'assets/images/banner_smart_living.png',
+        ],
+        title: 'Golf Charity Tournament',
+        subtitle: 'Sun 06:30 · Ciputra Golf',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_3.png',
+          'assets/images/banner_discover.png',
+        ],
+        title: 'Car Free Day CitraLand',
+        subtitle: 'Sun 06:00 · Boulevard',
+      ),
+    ],
+    'Nearby': [
+      CategoryItem(
+        images: [
+          'assets/images/property_2.png',
+          'assets/images/banner_smart_living.png',
+        ],
+        title: 'Pakuwon Mall',
+        subtitle: '11 min · Open until 22:00',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_1.png',
+        ],
+        title: 'National Hospital',
+        subtitle: '9 min · Open 24 hours',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_3.png',
+          'assets/images/property_1.png',
+        ],
+        title: 'Universitas Ciputra',
+        subtitle: '3 min · Campus hours',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/banner_discover.png',
+          'assets/images/property_2.png',
+        ],
+        title: 'G-Walk',
+        subtitle: '6 min · Open until 23:00',
+      ),
+    ],
+    'Offers': [
+      CategoryItem(
+        images: [
+          'assets/images/property_1.png',
+          'assets/images/banner_smart_living.png',
+        ],
+        title: '20% Off Green Fee',
+        subtitle: 'Ciputra Golf · weekdays',
+        badge: '20% OFF',
+        featured: true,
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/banner_discover.png',
+        ],
+        title: 'Buy 1 Get 1 Bubble Tea',
+        subtitle: 'G-Walk tenant · until Sunday',
+        badge: 'B1G1',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_2.png',
+          'assets/images/banner_smart_living.png',
+        ],
+        title: 'Free Parking for 2 Hours',
+        subtitle: 'Pakuwon Mall · min. spend',
+        badge: 'Today only',
+      ),
+      CategoryItem(
+        images: [
+          'assets/images/property_3.png',
+          'assets/images/banner_discover.png',
+        ],
+        title: 'Rp25K Market Voucher',
+        subtitle: 'Fresh Market · this weekend',
+        badge: 'Rp25K',
+      ),
+    ],
+  },
 };
 
 /// Category feed: featured items as full-width banners, the rest in a

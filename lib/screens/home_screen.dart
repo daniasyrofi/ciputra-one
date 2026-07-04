@@ -169,8 +169,10 @@ class _HomeScreenState extends State<HomeScreen> {
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 300),
               child: CategoryGrid(
-                key: ValueKey('${_chips[_chip].$2}-$_loading'),
-                items: categoryItems[_chips[_chip].$2]!,
+                key: ValueKey(
+                    '${AppScope.of(context).location}-${_chips[_chip].$2}-$_loading'),
+                items: locationCategoryItems[AppScope.of(context).location]![
+                    _chips[_chip].$2]!,
                 loading: _loading,
               ),
             ),
@@ -327,7 +329,11 @@ class _QuickAction extends StatelessWidget {
 void _showLocationSheet(BuildContext context,
     {required VoidCallback onChanged}) {
   final state = AppScope.of(context);
-  const locations = ['Ciputra Sentul', 'CitraGrand Cibubur', 'CitraLand Surabaya'];
+  const locations = [
+    'Citra Sentul Raya',
+    'CitraGrand Cibubur CBD',
+    'CitraLand Surabaya',
+  ];
 
   showModalBottomSheet(
     context: context,
@@ -540,9 +546,10 @@ void _showSavedSheet(BuildContext context) {
       listenable: state,
       builder: (context, _) {
         final savedItems = [
-          for (final list in categoryItems.values)
-            for (final item in list)
-              if (state.saved.contains(item.title)) item,
+          for (final cats in locationCategoryItems.values)
+            for (final list in cats.values)
+              for (final item in list)
+                if (state.saved.contains(item.title)) item,
         ];
         return SafeArea(
           child: Padding(
