@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'app_state.dart';
 import 'screens/root_shell.dart';
 import 'theme.dart';
+import 'widgets/dev_qr_overlay.dart';
 
 void main() {
   runApp(const CiputraApp());
@@ -33,6 +34,12 @@ class _CiputraAppState extends State<CiputraApp> {
           colorScheme: ColorScheme.fromSeed(seedColor: AppColors.teal),
           splashFactory: NoSplash.splashFactory,
           highlightColor: Colors.transparent,
+        ),
+        builder: (context, child) => Stack(
+          children: [
+            ?child,
+            const DevQrOverlay(),
+          ],
         ),
         home: const AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle.dark,
