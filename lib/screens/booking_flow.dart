@@ -4,9 +4,13 @@ import 'package:heroicons/heroicons.dart';
 import '../app_state.dart';
 import '../models.dart';
 import '../theme.dart';
+import '../widgets/category_grid.dart' show facilityHeroTag;
 import '../widgets/flow_ui.dart';
+import '../widgets/hero_morph.dart';
 import '../widgets/hero_unit_card.dart';
+import '../widgets/morph_page_route.dart';
 import '../widgets/reveal_image.dart';
+import '../widgets/staggered_reveal.dart';
 
 const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const _months = [
@@ -107,7 +111,7 @@ Future<void> openBookingFlow(
   required String subtitle,
 }) {
   return Navigator.of(context).push(
-    MaterialPageRoute(
+    MorphPageRoute(
       builder: (_) => _FacilityDetailScreen(
         facility: facility,
         image: image,
@@ -117,7 +121,7 @@ Future<void> openBookingFlow(
   );
 }
 
-class _FacilityDetailScreen extends StatelessWidget {
+class _FacilityDetailScreen extends StatefulWidget {
   const _FacilityDetailScreen({
     required this.facility,
     required this.image,
@@ -129,8 +133,82 @@ class _FacilityDetailScreen extends StatelessWidget {
   final String subtitle;
 
   @override
+  State<_FacilityDetailScreen> createState() => _FacilityDetailScreenState();
+}
+
+class _FacilityDetailScreenState extends State<_FacilityDetailScreen>
+    with SingleTickerProviderStateMixin, RouteEntranceReveal {
+  @override
+  Duration get revealDuration => const Duration(milliseconds: 650);
+
+  @override
   Widget build(BuildContext context) {
-    final meta = _metaFor(facility);
+    final meta = _metaFor(widget.facility);
+
+    // Grouped into sections (not one item per line) so the stagger reads
+    // as a handful of deliberate beats, matching how Wise/Airbnb reveal
+    // detail content, rather than a flood of individually-timed rows.
+    final sections = [
+      Text(widget.facility, style: AppText.title2Em),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const HeroIcon(HeroIcons.clock, size: 16, color: AppColors.gray),
+              const SizedBox(width: 6),
+              Expanded(
+                child: Text(widget.subtitle,
+                    style: AppText.footnote.copyWith(color: AppColors.gray)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+          Row(
+            children: [
+              const HeroIcon(HeroIcons.userGroup,
+                  size: 16, color: AppColors.gray),
+              const SizedBox(width: 6),
+              Text(meta.capacity,
+                  style: AppText.footnote.copyWith(color: AppColors.gray)),
+            ],
+          ),
+        ],
+      ),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('About', style: AppText.headline),
+          const SizedBox(height: 6),
+          Text(meta.about,
+              style: AppText.subhead.copyWith(color: AppColors.gray)),
+        ],
+      ),
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text("What's included", style: AppText.headline),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final a in meta.amenities)
+                Container(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: AppColors.line),
+                  ),
+                  child: Text(a, style: AppText.footnote),
+                ),
+            ],
+          ),
+        ],
+      ),
+    ];
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -142,7 +220,10 @@ class _FacilityDetailScreen extends StatelessWidget {
                 SizedBox(
                   height: 260,
                   width: double.infinity,
-                  child: RevealImage(image),
+                  child: HeroMorph(
+                    tag: facilityHeroTag(widget.facility),
+                    child: RevealImage(widget.image),
+                  ),
                 ),
                 Positioned(
                   top: MediaQuery.of(context).padding.top + 8,
@@ -155,60 +236,10 @@ class _FacilityDetailScreen extends StatelessWidget {
           SliverToBoxAdapter(
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(facility, style: AppText.title2Em),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      const HeroIcon(HeroIcons.clock,
-                          size: 16, color: AppColors.gray),
-                      const SizedBox(width: 6),
-                      Expanded(
-                        child: Text(subtitle,
-                            style:
-                                AppText.footnote.copyWith(color: AppColors.gray)),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 8),
-                  Row(
-                    children: [
-                      const HeroIcon(HeroIcons.userGroup,
-                          size: 16, color: AppColors.gray),
-                      const SizedBox(width: 6),
-                      Text(meta.capacity,
-                          style:
-                              AppText.footnote.copyWith(color: AppColors.gray)),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  Text('About', style: AppText.headline),
-                  const SizedBox(height: 6),
-                  Text(meta.about,
-                      style: AppText.subhead.copyWith(color: AppColors.gray)),
-                  const SizedBox(height: 20),
-                  Text("What's included", style: AppText.headline),
-                  const SizedBox(height: 10),
-                  Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
-                    children: [
-                      for (final a in meta.amenities)
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 12, vertical: 8),
-                          decoration: BoxDecoration(
-                            color: AppColors.surface,
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: AppColors.line),
-                          ),
-                          child: Text(a, style: AppText.footnote),
-                        ),
-                    ],
-                  ),
-                ],
+              child: StaggeredReveal(
+                animation: revealController,
+                spacing: 20,
+                children: sections,
               ),
             ),
           ),
@@ -233,10 +264,10 @@ class _FacilityDetailScreen extends StatelessWidget {
                     height: 48,
                     child: FilledButton(
                       onPressed: () => Navigator.of(context).push(
-                        MaterialPageRoute(
+                        MorphPageRoute(
                           builder: (_) => _BookingScreen(
-                            facility: facility,
-                            image: image,
+                            facility: widget.facility,
+                            image: widget.image,
                           ),
                         ),
                       ),

@@ -206,6 +206,9 @@ class _HomeScreenState extends State<HomeScreen> {
                           subtitle: item.subtitle,
                         )
                     : (item) => showComingSoonSheet(context, item.title),
+                heroTagBuilder: _chips[_chip].$2 == 'Facilities'
+                    ? (item) => facilityHeroTag(item.title)
+                    : null,
               ),
             ),
           ),

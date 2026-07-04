@@ -3,7 +3,15 @@ import 'package:heroicons/heroicons.dart';
 
 import '../app_state.dart';
 import '../theme.dart';
+import 'hero_morph.dart';
 import 'reveal_image.dart';
+
+/// Shared identity for the [Hero] flight between a facility's grid card
+/// and its detail header, derived from the same title used elsewhere as
+/// the item's key (e.g. bookmarks). Kept as a top-level function so both
+/// ends of the flight (this grid and the detail screen) derive the exact
+/// same tag from the exact same input, without duplicating a string format.
+String facilityHeroTag(String facility) => 'facility-hero-$facility';
 
 /// One card in the category feed. Airbnb-style: swipeable square gallery,
 /// title + a single decision-critical line, and at most one badge (only
@@ -572,6 +580,7 @@ class CategoryGrid extends StatelessWidget {
     required this.items,
     required this.loading,
     this.onItemTap,
+    this.heroTagBuilder,
   });
 
   final List<CategoryItem> items;
@@ -580,6 +589,12 @@ class CategoryGrid extends StatelessWidget {
   /// When set, tapping a card invokes this instead of the default preview
   /// snackbar; e.g. Facilities routes to the booking flow.
   final void Function(CategoryItem item)? onItemTap;
+
+  /// When set, each card's first image flies to a matching [HeroMorph] on
+  /// the screen [onItemTap] navigates to. Leave null for categories with no
+  /// shared-element destination (the image then renders as a plain, static
+  /// thumbnail, current behavior).
+  final Object Function(CategoryItem item)? heroTagBuilder;
 
   @override
   Widget build(BuildContext context) {
@@ -613,11 +628,22 @@ class CategoryGrid extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (final item in featured) ...[
-              _FeaturedCard(item: item, onTap: onItemTap),
+              _FeaturedCard(
+                item: item,
+                onTap: onItemTap,
+                heroTag: heroTagBuilder?.call(item),
+              ),
               const SizedBox(height: gap + 4),
             ],
             _chunkedRows(
-              [for (final item in rest) _GalleryCard(item: item, onTap: onItemTap)],
+              [
+                for (final item in rest)
+                  _GalleryCard(
+                    item: item,
+                    onTap: onItemTap,
+                    heroTag: heroTagBuilder?.call(item),
+                  ),
+              ],
               cols,
               gap,
             ),
@@ -651,10 +677,11 @@ class CategoryGrid extends StatelessWidget {
 /// Square, in-card swipeable photo gallery: browse photos without opening
 /// the detail page, like Airbnb listing cards.
 class _GalleryCard extends StatefulWidget {
-  const _GalleryCard({required this.item, this.onTap});
+  const _GalleryCard({required this.item, this.onTap, this.heroTag});
 
   final CategoryItem item;
   final void Function(CategoryItem item)? onTap;
+  final Object? heroTag;
 
   @override
   State<_GalleryCard> createState() => _GalleryCardState();
@@ -699,7 +726,20 @@ class _GalleryCardState extends State<_GalleryCard> {
                     controller: _controller,
                     itemCount: item.images.length,
                     onPageChanged: (i) => setState(() => _page = i),
-                    itemBuilder: (_, i) => RevealImage(item.images[i]),
+                    itemBuilder: (_, i) {
+                      final image = RevealImage(item.images[i]);
+                      // Only the first page carries the Hero: it's the one
+                      // that matches the destination header, and only one
+                      // instance of a given Hero tag may exist in the tree.
+                      if (i == 0 && widget.heroTag != null) {
+                        return HeroMorph(
+                          tag: widget.heroTag!,
+                          radius: 16,
+                          child: image,
+                        );
+                      }
+                      return image;
+                    },
                   ),
                   if (item.badge != null)
                     Positioned(
@@ -810,13 +850,16 @@ class _GalleryCardState extends State<_GalleryCard> {
 
 /// Full-width banner card slotted into the feed to break the grid rhythm.
 class _FeaturedCard extends StatelessWidget {
-  const _FeaturedCard({required this.item, this.onTap});
+  const _FeaturedCard({required this.item, this.onTap, this.heroTag});
 
   final CategoryItem item;
   final void Function(CategoryItem item)? onTap;
+  final Object? heroTag;
 
   @override
   Widget build(BuildContext context) {
+    final image = RevealImage(item.images.first);
+
     return GestureDetector(
       onTap: () => onTap != null
           ? onTap!(item)
@@ -834,7 +877,9 @@ class _FeaturedCard extends StatelessWidget {
           child: Stack(
             fit: StackFit.expand,
             children: [
-              RevealImage(item.images.first),
+              heroTag != null
+                  ? HeroMorph(tag: heroTag!, radius: 16, child: image)
+                  : image,
               DecoratedBox(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
