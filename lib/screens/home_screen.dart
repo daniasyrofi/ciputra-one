@@ -11,9 +11,9 @@ import '../widgets/coming_soon_sheet.dart';
 import '../widgets/hero_unit_card.dart';
 import '../widgets/promo_carousel.dart';
 import '../widgets/reveal_image.dart';
+import '../widgets/staggered_reveal.dart';
 import 'booking_flow.dart';
 import 'report_flow.dart';
-
 
 const _chips = [
   (HeroIcons.sparkles, 'Activity'),
@@ -42,6 +42,11 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _chip = 0;
   bool _loading = false;
+
+  // The very first feed render is animated by the page-level entrance
+  // choreography as one block; after any switch (chip tap, unit change)
+  // the grid staggers its own card rows in instead.
+  bool _feedSwitched = false;
   Timer? _loadTimer;
   final _chipScroll = ScrollController();
 
@@ -56,6 +61,7 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _chip = 0;
       _loading = true;
+      _feedSwitched = true;
     });
     if (_chipScroll.hasClients) {
       _chipScroll.animateTo(
@@ -76,6 +82,7 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _chip = i;
       _loading = true;
+      _feedSwitched = true;
     });
     _loadTimer?.cancel();
     _loadTimer = Timer(const Duration(milliseconds: 650), () {
@@ -97,136 +104,150 @@ class _HomeScreenState extends State<HomeScreen> {
       child: ListView(
         padding: EdgeInsets.only(bottom: widget.bottomPadding + 24),
         children: [
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 6),
-            child: _HomeHeader(onLocationChanged: _refreshForUnit),
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 6),
-            child: UnitCardsPager(
-              // Keyed by location: switching township mounts a fresh pager
-              // (own units, own settle/strip timers) instead of continuing
-              // the previous township's PageView.
-              key: ValueKey(location),
-              township: township,
-              activeUnit: state.activeUnit,
-              onUnitChanged: (_) => _refreshForUnit(),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 6),
-            child: Row(
-              children: [
-                for (final (i, action) in _quickActions.indexed) ...[
-                  if (i > 0) const SizedBox(width: 6),
-                  Expanded(
-                    child: _QuickAction(
-                      image: action.$1,
-                      label: action.$2,
-                      onTap: () => _handleQuickAction(context, action.$2),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 6),
-            child: const PromoCarousel(),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: SizedBox(
-              height: 34,
-              child: ListView.separated(
-                controller: _chipScroll,
-                scrollDirection: Axis.horizontal,
-                padding: EdgeInsets.symmetric(horizontal: gutter),
-                itemCount: _chips.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 8),
-                itemBuilder: (_, i) {
-                  final active = i == _chip;
-                  return PressableScale(
-                    onTap: () => _selectChip(i),
-                    haptic: AppHaptic.none,
-                    child: AnimatedContainer(
-                      duration: AppDuration.quick,
-                      curve: AppCurve.enter,
-                      padding: const EdgeInsets.fromLTRB(12, 0, 16, 0),
-                      decoration: BoxDecoration(
-                        color: active ? AppColors.teal : AppColors.surface,
-                        borderRadius: BorderRadius.circular(999),
-                        boxShadow: active
-                            ? [
-                                BoxShadow(
-                                  color: Colors.black.withValues(alpha: 0.05),
-                                  blurRadius: 2,
-                                  offset: const Offset(0, 1),
-                                ),
-                              ]
-                            : null,
-                      ),
-                      child: Row(
-                        children: [
-                          HeroIcon(
-                            _chips[i].$1,
-                            size: 16,
-                            color: active ? Colors.white : AppColors.secondary,
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            _chips[i].$2,
-                            style: (active
-                                    ? AppText.footnoteEm
-                                    : AppText.footnote)
-                                .copyWith(
-                              color:
-                                  active ? Colors.white : AppColors.secondary,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  );
-                },
+          // Blocks cascade in on first open, each starting a beat after the
+          // previous one, so the page builds top-to-bottom instead of
+          // popping in as a single frame.
+          EntranceChoreography(
+            children: [
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 6),
+                child: _HomeHeader(onLocationChanged: _refreshForUnit),
               ),
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 10),
-            child: AnimatedSwitcher(
-              duration: AppDuration.base,
-              switchInCurve: AppCurve.enter,
-              switchOutCurve: AppCurve.exit,
-              transitionBuilder: (child, animation) => FadeTransition(
-                opacity: animation,
-                child: SlideTransition(
-                  position: Tween(
-                    begin: const Offset(0, 0.03),
-                    end: Offset.zero,
-                  ).animate(animation),
-                  child: child,
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 6),
+                child: UnitCardsPager(
+                  // Keyed by location: switching township mounts a fresh pager
+                  // (own units, own settle/strip timers) instead of continuing
+                  // the previous township's PageView.
+                  key: ValueKey(location),
+                  township: township,
+                  activeUnit: state.activeUnit,
+                  onUnitChanged: (_) => _refreshForUnit(),
                 ),
               ),
-              child: CategoryGrid(
-                key: ValueKey('$location-${_chips[_chip].$2}-$_loading'),
-                items: locationCategoryItems[location]![_chips[_chip].$2]!,
-                loading: _loading,
-                // Facilities lead to booking; every other category item is
-                // not built out yet, so it shows the universal coming-soon sheet.
-                onItemTap: _chips[_chip].$2 == 'Facilities'
-                    ? (item) => openBookingFlow(
-                          context,
-                          facility: item.title,
-                          image: item.images.first,
-                          subtitle: item.subtitle,
-                        )
-                    : (item) => showComingSoonSheet(context, item.title),
-                heroTagBuilder: _chips[_chip].$2 == 'Facilities'
-                    ? (item) => facilityHeroTag(item.title)
-                    : null,
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 6),
+                child: Row(
+                  children: [
+                    for (final (i, action) in _quickActions.indexed) ...[
+                      if (i > 0) const SizedBox(width: 6),
+                      Expanded(
+                        child: _QuickAction(
+                          image: action.$1,
+                          label: action.$2,
+                          onTap: () => _handleQuickAction(context, action.$2),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
               ),
-            ),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 6),
+                child: const PromoCarousel(),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: SizedBox(
+                  height: 34,
+                  child: ListView.separated(
+                    controller: _chipScroll,
+                    scrollDirection: Axis.horizontal,
+                    padding: EdgeInsets.symmetric(horizontal: gutter),
+                    itemCount: _chips.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
+                    itemBuilder: (_, i) {
+                      final active = i == _chip;
+                      return PressableScale(
+                        onTap: () => _selectChip(i),
+                        haptic: AppHaptic.none,
+                        child: AnimatedContainer(
+                          duration: AppDuration.quick,
+                          curve: AppCurve.enter,
+                          padding: const EdgeInsets.fromLTRB(12, 0, 16, 0),
+                          decoration: BoxDecoration(
+                            color: active ? AppColors.teal : AppColors.surface,
+                            borderRadius: BorderRadius.circular(999),
+                            boxShadow: active
+                                ? [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.05,
+                                      ),
+                                      blurRadius: 2,
+                                      offset: const Offset(0, 1),
+                                    ),
+                                  ]
+                                : null,
+                          ),
+                          child: Row(
+                            children: [
+                              HeroIcon(
+                                _chips[i].$1,
+                                size: 16,
+                                color: active
+                                    ? Colors.white
+                                    : AppColors.secondary,
+                              ),
+                              const SizedBox(width: 4),
+                              Text(
+                                _chips[i].$2,
+                                style:
+                                    (active
+                                            ? AppText.footnoteEm
+                                            : AppText.footnote)
+                                        .copyWith(
+                                          color: active
+                                              ? Colors.white
+                                              : AppColors.secondary,
+                                        ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 10),
+                child: AnimatedSwitcher(
+                  duration: AppDuration.base,
+                  switchInCurve: AppCurve.enter,
+                  switchOutCurve: AppCurve.exit,
+                  transitionBuilder: (child, animation) => FadeTransition(
+                    opacity: animation,
+                    child: SlideTransition(
+                      position: Tween(
+                        begin: const Offset(0, 0.03),
+                        end: Offset.zero,
+                      ).animate(animation),
+                      child: child,
+                    ),
+                  ),
+                  child: CategoryGrid(
+                    key: ValueKey('$location-${_chips[_chip].$2}-$_loading'),
+                    items: locationCategoryItems[location]![_chips[_chip].$2]!,
+                    loading: _loading,
+                    // Facilities lead to booking; every other category item is
+                    // not built out yet, so it shows the universal coming-soon sheet.
+                    onItemTap: _chips[_chip].$2 == 'Facilities'
+                        ? (item) => openBookingFlow(
+                            context,
+                            facility: item.title,
+                            image: item.images.first,
+                            subtitle: item.subtitle,
+                          )
+                        : (item) => showComingSoonSheet(context, item.title),
+                    heroTagBuilder: _chips[_chip].$2 == 'Facilities'
+                        ? (item) => facilityHeroTag(item.title)
+                        : null,
+                    animateIn: _feedSwitched,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -258,8 +279,10 @@ class _HomeHeader extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             child: Transform.rotate(
               angle: 0.064,
-              child: Image.asset('assets/images/avatar_fox.png',
-                  fit: BoxFit.cover),
+              child: Image.asset(
+                'assets/images/avatar_fox.png',
+                fit: BoxFit.cover,
+              ),
             ),
           ),
         ),
@@ -274,15 +297,20 @@ class _HomeHeader extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const HeroIcon(HeroIcons.mapPin,
-                        size: 20, color: AppColors.ink),
+                    const HeroIcon(
+                      HeroIcons.mapPin,
+                      size: 20,
+                      color: AppColors.ink,
+                    ),
                     const SizedBox(width: 4),
                     Text(location, style: AppText.headline),
                     const SizedBox(width: 4),
-                    const HeroIcon(HeroIcons.chevronDown,
-                        style: HeroIconStyle.solid,
-                        size: 16,
-                        color: AppColors.ink),
+                    const HeroIcon(
+                      HeroIcons.chevronDown,
+                      style: HeroIconStyle.solid,
+                      size: 16,
+                      color: AppColors.ink,
+                    ),
                   ],
                 ),
               ],
@@ -308,10 +336,12 @@ class _HomeHeader extends StatelessWidget {
                       shape: BoxShape.circle,
                     ),
                     child: const Center(
-                      child: HeroIcon(HeroIcons.bell,
-                          style: HeroIconStyle.solid,
-                          size: 22,
-                          color: Colors.white),
+                      child: HeroIcon(
+                        HeroIcons.bell,
+                        style: HeroIconStyle.solid,
+                        size: 22,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                 ),
@@ -331,7 +361,10 @@ class _HomeHeader extends StatelessWidget {
                       child: Text(
                         '${state.unreadCount}',
                         style: AppText.footnoteEm.copyWith(
-                            color: Colors.white, height: 1, fontSize: 12),
+                          color: Colors.white,
+                          height: 1,
+                          fontSize: 12,
+                        ),
                       ),
                     ),
                   ),
@@ -380,8 +413,10 @@ class _QuickAction extends StatelessWidget {
   }
 }
 
-void _showLocationSheet(BuildContext context,
-    {required VoidCallback onChanged}) {
+void _showLocationSheet(
+  BuildContext context, {
+  required VoidCallback onChanged,
+}) {
   final state = AppScope.of(context);
   final currentIndex = state.activeTownship;
 
@@ -415,8 +450,11 @@ void _showLocationSheet(BuildContext context,
                   Navigator.pop(sheetContext);
                   if (changed) onChanged();
                 },
-                leading: const HeroIcon(HeroIcons.mapPin,
-                    size: 22, color: AppColors.teal),
+                leading: const HeroIcon(
+                  HeroIcons.mapPin,
+                  size: 22,
+                  color: AppColors.teal,
+                ),
                 title: Text(township.location, style: AppText.body),
                 subtitle: Text(
                   township.units.length > 1
@@ -425,8 +463,11 @@ void _showLocationSheet(BuildContext context,
                   style: AppText.footnote.copyWith(color: AppColors.gray),
                 ),
                 trailing: i == currentIndex
-                    ? const HeroIcon(HeroIcons.checkCircle,
-                        style: HeroIconStyle.solid, color: AppColors.teal)
+                    ? const HeroIcon(
+                        HeroIcons.checkCircle,
+                        style: HeroIconStyle.solid,
+                        color: AppColors.teal,
+                      )
                     : null,
               ),
           ],
@@ -460,10 +501,12 @@ void _showNotificationsSheet(BuildContext context) {
                 contentPadding: EdgeInsets.zero,
                 leading: CircleAvatar(
                   backgroundColor: AppColors.greenSoft,
-                  child: HeroIcon(HeroIcons.checkCircle,
-                      style: HeroIconStyle.solid,
-                      size: 20,
-                      color: AppColors.green),
+                  child: HeroIcon(
+                    HeroIcons.checkCircle,
+                    style: HeroIconStyle.solid,
+                    size: 20,
+                    color: AppColors.green,
+                  ),
                 ),
                 title: Text('Payment received'),
                 subtitle: Text('IPL Maintenance July is settled. Thank you!'),
@@ -473,8 +516,11 @@ void _showNotificationsSheet(BuildContext context) {
                 contentPadding: EdgeInsets.zero,
                 leading: CircleAvatar(
                   backgroundColor: AppColors.heroSurface,
-                  child: HeroIcon(HeroIcons.documentText,
-                      size: 20, color: AppColors.teal),
+                  child: HeroIcon(
+                    HeroIcons.documentText,
+                    size: 20,
+                    color: AppColors.teal,
+                  ),
                 ),
                 title: Text('IPL bill is due soon'),
                 subtitle: Text('Pay before 10 Jul to avoid late fees.'),
@@ -483,7 +529,11 @@ void _showNotificationsSheet(BuildContext context) {
               contentPadding: EdgeInsets.zero,
               leading: CircleAvatar(
                 backgroundColor: AppColors.heroSurface,
-                child: HeroIcon(HeroIcons.archiveBox, size: 20, color: AppColors.teal),
+                child: HeroIcon(
+                  HeroIcons.archiveBox,
+                  size: 20,
+                  color: AppColors.teal,
+                ),
               ),
               title: Text('Package at the lobby'),
               subtitle: Text('A courier dropped off a package for AD/23.'),
@@ -527,28 +577,40 @@ void _showMyUnitSheet(BuildContext context) {
             const SizedBox(height: 8),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const HeroIcon(HeroIcons.calendarDays,
-                  size: 22, color: AppColors.teal),
+              leading: const HeroIcon(
+                HeroIcons.calendarDays,
+                size: 22,
+                color: AppColors.teal,
+              ),
               title: Text('My Bookings', style: AppText.body),
-              trailing: Text('${state.bookings.length}',
-                  style: AppText.footnoteEm.copyWith(color: AppColors.gray)),
+              trailing: Text(
+                '${state.bookings.length}',
+                style: AppText.footnoteEm.copyWith(color: AppColors.gray),
+              ),
               onTap: () {
                 Navigator.pop(sheetContext);
-                Navigator.of(context).push(MaterialPageRoute(
-                    builder: (_) => const MyBookingsScreen()));
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => const MyBookingsScreen()),
+                );
               },
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const HeroIcon(HeroIcons.clipboardDocumentList,
-                  size: 22, color: AppColors.teal),
+              leading: const HeroIcon(
+                HeroIcons.clipboardDocumentList,
+                size: 22,
+                color: AppColors.teal,
+              ),
               title: Text('My Reports', style: AppText.body),
-              trailing: Text('${state.reports.length}',
-                  style: AppText.footnoteEm.copyWith(color: AppColors.gray)),
+              trailing: Text(
+                '${state.reports.length}',
+                style: AppText.footnoteEm.copyWith(color: AppColors.gray),
+              ),
               onTap: () {
                 Navigator.pop(sheetContext);
                 Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const MyReportsScreen()));
+                  MaterialPageRoute(builder: (_) => const MyReportsScreen()),
+                );
               },
             ),
           ],
@@ -581,8 +643,10 @@ void _showProfileSheet(BuildContext context) {
                 shape: BoxShape.circle,
               ),
               clipBehavior: Clip.antiAlias,
-              child:
-                  Image.asset('assets/images/avatar_fox.png', fit: BoxFit.cover),
+              child: Image.asset(
+                'assets/images/avatar_fox.png',
+                fit: BoxFit.cover,
+              ),
             ),
             const SizedBox(height: 12),
             Text('Dani Asyrofi', style: AppText.title3Em),
@@ -594,8 +658,11 @@ void _showProfileSheet(BuildContext context) {
             const SizedBox(height: 16),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const HeroIcon(HeroIcons.bookmark,
-                  size: 22, color: AppColors.teal),
+              leading: const HeroIcon(
+                HeroIcons.bookmark,
+                size: 22,
+                color: AppColors.teal,
+              ),
               title: Text('Saved items', style: AppText.body),
               trailing: Text(
                 '${state.saved.length}',
@@ -608,8 +675,11 @@ void _showProfileSheet(BuildContext context) {
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const HeroIcon(HeroIcons.cog6Tooth,
-                  size: 22, color: AppColors.teal),
+              leading: const HeroIcon(
+                HeroIcons.cog6Tooth,
+                size: 22,
+                color: AppColors.teal,
+              ),
               title: Text('Settings', style: AppText.body),
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -650,52 +720,58 @@ void _showSavedSheet(BuildContext context) {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
             child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Saved items', style: AppText.title3Em),
-            const SizedBox(height: 8),
-            if (savedItems.isEmpty)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 24),
-                child: Center(
-                  child: Text(
-                    'Nothing saved yet. Tap the bookmark on any card.',
-                    style: AppText.footnote.copyWith(color: AppColors.gray),
-                  ),
-                ),
-              )
-            else
-              for (final item in savedItems)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  leading: ClipRRect(
-                    borderRadius: BorderRadius.circular(10),
-                    child: SizedBox(
-                      width: 48,
-                      height: 48,
-                      child: RevealImage(item.images.first),
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Saved items', style: AppText.title3Em),
+                const SizedBox(height: 8),
+                if (savedItems.isEmpty)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 24),
+                    child: Center(
+                      child: Text(
+                        'Nothing saved yet. Tap the bookmark on any card.',
+                        style: AppText.footnote.copyWith(color: AppColors.gray),
+                      ),
                     ),
-                  ),
-                  title: Text(item.title,
-                      style: AppText.footnoteEm,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis),
-                  subtitle: Text(item.subtitle,
-                      style: AppText.footnote.copyWith(color: AppColors.gray),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis),
-                  trailing: GestureDetector(
-                    onTap: () => state.toggleSaved(item.title),
-                    child: const Padding(
-                      padding: EdgeInsets.all(8),
-                      child: HeroIcon(HeroIcons.bookmark,
-                          style: HeroIconStyle.solid,
-                          size: 20,
-                          color: AppColors.teal),
+                  )
+                else
+                  for (final item in savedItems)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: ClipRRect(
+                        borderRadius: BorderRadius.circular(10),
+                        child: SizedBox(
+                          width: 48,
+                          height: 48,
+                          child: RevealImage(item.images.first),
+                        ),
+                      ),
+                      title: Text(
+                        item.title,
+                        style: AppText.footnoteEm,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      subtitle: Text(
+                        item.subtitle,
+                        style: AppText.footnote.copyWith(color: AppColors.gray),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      trailing: GestureDetector(
+                        onTap: () => state.toggleSaved(item.title),
+                        child: const Padding(
+                          padding: EdgeInsets.all(8),
+                          child: HeroIcon(
+                            HeroIcons.bookmark,
+                            style: HeroIconStyle.solid,
+                            size: 20,
+                            color: AppColors.teal,
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
-                ),
               ],
             ),
           ),

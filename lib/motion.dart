@@ -34,6 +34,11 @@ class AppCurve {
 
   /// Slight overshoot for elements that should feel springy on arrival.
   static const overshoot = Curves.easeOutBack;
+
+  /// Fast-out, long-settle arrival for entrance choreography: the strong
+  /// initial velocity reads as responsive while the long tail lands softly.
+  /// The standard curve for staggered block entrances.
+  static const arrive = Curves.easeOutQuart;
 }
 
 /// Physics presets for simulation-driven motion (press release, drag settle).
@@ -113,8 +118,9 @@ class _PressableScaleState extends State<PressableScale>
     with SingleTickerProviderStateMixin {
   // Unbounded so the release spring can overshoot rest (value < 0), which
   // maps to a scale a hair above 1.0: the tiny pop that reads as physical.
-  late final AnimationController _press =
-      AnimationController.unbounded(vsync: this);
+  late final AnimationController _press = AnimationController.unbounded(
+    vsync: this,
+  );
 
   bool get _active =>
       widget.enabled && (widget.onTap != null || widget.onLongPress != null);

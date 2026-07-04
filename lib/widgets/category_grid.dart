@@ -6,6 +6,7 @@ import '../motion.dart';
 import '../theme.dart';
 import 'hero_morph.dart';
 import 'reveal_image.dart';
+import 'staggered_reveal.dart';
 
 /// Shared identity for the [Hero] flight between a facility's grid card
 /// and its detail header, derived from the same title used elsewhere as
@@ -582,6 +583,7 @@ class CategoryGrid extends StatelessWidget {
     required this.loading,
     this.onItemTap,
     this.heroTagBuilder,
+    this.animateIn = false,
   });
 
   final List<CategoryItem> items;
@@ -596,6 +598,12 @@ class CategoryGrid extends StatelessWidget {
   /// shared-element destination (the image then renders as a plain, static
   /// thumbnail, current behavior).
   final Object Function(CategoryItem item)? heroTagBuilder;
+
+  /// Stagger the card rows in when this grid appears: each row starts a
+  /// beat after the previous one. Home enables this for feed switches
+  /// (chip taps, unit changes) and leaves the very first render to the
+  /// page-level entrance, which animates the whole feed as one block.
+  final bool animateIn;
 
   @override
   Widget build(BuildContext context) {
@@ -613,7 +621,7 @@ class CategoryGrid extends StatelessWidget {
                 const _SkeletonBanner(),
                 const SizedBox(height: gap + 4),
               ],
-              _chunkedRows(
+              ..._rows(
                 List.generate(cols * 2, (_) => const _SkeletonCard()),
                 cols,
                 gap,
@@ -625,53 +633,77 @@ class CategoryGrid extends StatelessWidget {
         final featured = items.where((i) => i.featured).toList();
         final rest = items.where((i) => !i.featured).toList();
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final item in featured) ...[
-              _FeaturedCard(
+        // Featured banner and each grid row are one block each, so the
+        // staggered entrance reads top-to-bottom in reading order.
+        final blocks = <Widget>[
+          for (final item in featured)
+            Padding(
+              padding: const EdgeInsets.only(bottom: gap + 4),
+              child: _FeaturedCard(
                 item: item,
                 onTap: onItemTap,
                 heroTag: heroTagBuilder?.call(item),
               ),
-              const SizedBox(height: gap + 4),
-            ],
-            _chunkedRows(
-              [
-                for (final item in rest)
-                  _GalleryCard(
-                    item: item,
-                    onTap: onItemTap,
-                    heroTag: heroTagBuilder?.call(item),
-                  ),
-              ],
-              cols,
-              gap,
             ),
-          ],
+          ..._rows(
+            [
+              for (final item in rest)
+                _GalleryCard(
+                  item: item,
+                  onTap: onItemTap,
+                  heroTag: heroTagBuilder?.call(item),
+                ),
+            ],
+            cols,
+            gap,
+          ),
+        ];
+
+        if (!animateIn) {
+          return Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: blocks,
+          );
+        }
+
+        // Tighter beats than the page entrance: rows are peers within one
+        // region, not separate page sections.
+        return EntranceChoreography(
+          step: const Duration(milliseconds: 55),
+          blockDuration: const Duration(milliseconds: 380),
+          slideDistance: 12,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: blocks,
         );
       },
     );
   }
 
-  Widget _chunkedRows(List<Widget> cells, int cols, double gap) {
+  /// Rows of [cols] cells. Every row except the last carries its own
+  /// bottom gap, so each row is a single self-contained block for the
+  /// entrance choreography (a bare spacer between rows would otherwise
+  /// eat a stagger beat of its own).
+  List<Widget> _rows(List<Widget> cells, int cols, double gap) {
     final rows = <Widget>[];
     for (var i = 0; i < cells.length; i += cols) {
       final row = cells.sublist(i, (i + cols).clamp(0, cells.length));
-      rows.add(Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          for (var j = 0; j < cols; j++) ...[
-            if (j > 0) SizedBox(width: gap),
-            Expanded(
-              child: j < row.length ? row[j] : const SizedBox(),
-            ),
-          ],
-        ],
-      ));
-      if (i + cols < cells.length) rows.add(SizedBox(height: gap + 8));
+      rows.add(
+        Padding(
+          padding:
+              EdgeInsets.only(bottom: i + cols < cells.length ? gap + 8 : 0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var j = 0; j < cols; j++) ...[
+                if (j > 0) SizedBox(width: gap),
+                Expanded(child: j < row.length ? row[j] : const SizedBox()),
+              ],
+            ],
+          ),
+        ),
+      );
     }
-    return Column(children: rows);
+    return rows;
   }
 }
 

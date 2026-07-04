@@ -22,10 +22,34 @@ class RootShell extends StatefulWidget {
       context.findAncestorStateOfType<RootShellState>()!;
 }
 
-class RootShellState extends State<RootShell> {
+class RootShellState extends State<RootShell>
+    with SingleTickerProviderStateMixin {
   int _tab = 0;
 
-  void goToTab(int index) => setState(() => _tab = index);
+  /// Soft fade + rise replayed on the incoming tab body. Starts settled:
+  /// the app's opening moment belongs to the home screen's own entrance
+  /// choreography, not to a tab transition layered on top of it.
+  late final AnimationController _tabEnter = AnimationController(
+    vsync: this,
+    duration: AppDuration.base,
+    value: 1,
+  );
+
+  void goToTab(int index) {
+    if (index == _tab) return;
+    setState(() => _tab = index);
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _tabEnter.value = 1;
+    } else {
+      _tabEnter.forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _tabEnter.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -36,17 +60,30 @@ class RootShellState extends State<RootShell> {
       body: Stack(
         children: [
           Positioned.fill(
-            child: MediaQuery.removePadding(
-              context: context,
-              removeBottom: true,
-              child: IndexedStack(
-                index: _tab,
-                children: [
-                  HomeScreen(bottomPadding: navHeight),
-                  ExploreScreen(bottomPadding: navHeight),
-                  BillsScreen(bottomPadding: navHeight),
-                  InboxScreen(bottomPadding: navHeight),
-                ],
+            child: AnimatedBuilder(
+              animation: _tabEnter,
+              builder: (context, child) {
+                final t = AppCurve.enter.transform(_tabEnter.value);
+                return Opacity(
+                  opacity: t,
+                  child: Transform.translate(
+                    offset: Offset(0, (1 - t) * 8),
+                    child: child,
+                  ),
+                );
+              },
+              child: MediaQuery.removePadding(
+                context: context,
+                removeBottom: true,
+                child: IndexedStack(
+                  index: _tab,
+                  children: [
+                    HomeScreen(bottomPadding: navHeight),
+                    ExploreScreen(bottomPadding: navHeight),
+                    BillsScreen(bottomPadding: navHeight),
+                    InboxScreen(bottomPadding: navHeight),
+                  ],
+                ),
               ),
             ),
           ),
@@ -58,10 +95,8 @@ class RootShellState extends State<RootShell> {
               current: _tab,
               navHeight: navHeight,
               onSelect: goToTab,
-              onAccess: () => showAccessSheet(
-                context,
-                activeUnitOf(AppScope.of(context)),
-              ),
+              onAccess: () =>
+                  showAccessSheet(context, activeUnitOf(AppScope.of(context))),
             ),
           ),
         ],
@@ -167,10 +202,12 @@ class _BottomNav extends StatelessWidget {
                       ],
                     ),
                     child: const Center(
-                      child: HeroIcon(HeroIcons.qrCode,
-                          style: HeroIconStyle.solid,
-                          size: 26,
-                          color: Colors.white),
+                      child: HeroIcon(
+                        HeroIcons.qrCode,
+                        style: HeroIconStyle.solid,
+                        size: 26,
+                        color: Colors.white,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 4),
@@ -235,10 +272,12 @@ class _NavItem extends StatelessWidget {
                           ),
                           Opacity(
                             opacity: t,
-                            child: HeroIcon(icon,
-                                style: HeroIconStyle.solid,
-                                size: 24,
-                                color: color),
+                            child: HeroIcon(
+                              icon,
+                              style: HeroIconStyle.solid,
+                              size: 24,
+                              color: color,
+                            ),
                           ),
                         ],
                       ),
@@ -250,8 +289,11 @@ class _NavItem extends StatelessWidget {
                     style: AppText.footnote.copyWith(
                       color: color,
                       letterSpacing: -0.4,
-                      fontWeight:
-                          FontWeight.lerp(FontWeight.w400, FontWeight.w600, t),
+                      fontWeight: FontWeight.lerp(
+                        FontWeight.w400,
+                        FontWeight.w600,
+                        t,
+                      ),
                     ),
                   ),
                 ],

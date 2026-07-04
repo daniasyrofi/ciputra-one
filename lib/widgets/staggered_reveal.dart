@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../motion.dart';
+
 /// A design-system primitive that fades and slides up a list of children
 /// in sequence, driven by a single [animation] (0 to 1). Purely
 /// presentational: it does not decide *when* that animation starts, so it
@@ -108,7 +110,8 @@ class _RevealItem extends StatelessWidget {
 ///   Duration get revealDuration => const Duration(milliseconds: 700);
 /// }
 /// ```
-mixin RouteEntranceReveal<T extends StatefulWidget> on State<T>, TickerProvider {
+mixin RouteEntranceReveal<T extends StatefulWidget>
+    on State<T>, TickerProvider {
   late final AnimationController revealController = AnimationController(
     vsync: this,
     duration: revealDuration,
@@ -125,6 +128,13 @@ mixin RouteEntranceReveal<T extends StatefulWidget> on State<T>, TickerProvider 
     super.didChangeDependencies();
     if (_revealArmed) return;
     _revealArmed = true;
+
+    // Accessibility: with the platform reduce-motion setting on, content
+    // simply appears settled instead of animating in.
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      revealController.value = 1;
+      return;
+    }
 
     final routeAnimation = ModalRoute.of(context)?.animation;
     if (routeAnimation == null || routeAnimation.isCompleted) {
@@ -145,5 +155,113 @@ mixin RouteEntranceReveal<T extends StatefulWidget> on State<T>, TickerProvider 
   void dispose() {
     revealController.dispose();
     super.dispose();
+  }
+}
+
+/// Self-driving variant of [StaggeredReveal] for page-level entrances:
+/// blocks fade and rise in document order, each block's start separated
+/// from the previous one by [step] of real time. That separating delay is
+/// what makes a page read as built top-to-bottom, one deliberate beat at
+/// a time, instead of popping in as a single frame.
+///
+/// Owns its controller and plays exactly once, right after the first
+/// frame. Timing defaults follow common motion guidance: 50-80ms
+/// separation between blocks, 300-500ms per block, strong deceleration,
+/// whole choreography under ~800ms.
+///
+/// Respects the platform reduce-motion setting by snapping straight to
+/// the settled state.
+class EntranceChoreography extends StatefulWidget {
+  const EntranceChoreography({
+    super.key,
+    required this.children,
+    this.step = const Duration(milliseconds: 70),
+    this.blockDuration = const Duration(milliseconds: 430),
+    this.slideDistance = 14,
+    this.curve = AppCurve.arrive,
+    this.crossAxisAlignment = CrossAxisAlignment.stretch,
+  });
+
+  final List<Widget> children;
+
+  /// Delay separating consecutive blocks' starts. Blocks overlap: each
+  /// one starts while the previous is still settling, which reads as one
+  /// cascade rather than a queue of separate animations.
+  final Duration step;
+
+  /// How long each individual block's own fade + rise takes.
+  final Duration blockDuration;
+
+  final double slideDistance;
+  final Curve curve;
+  final CrossAxisAlignment crossAxisAlignment;
+
+  @override
+  State<EntranceChoreography> createState() => _EntranceChoreographyState();
+}
+
+class _EntranceChoreographyState extends State<EntranceChoreography>
+    with SingleTickerProviderStateMixin {
+  // One-shot: total duration is fixed from the mount-time child count.
+  // Children swapped in later render settled; the intro never re-runs.
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration:
+        widget.step * (widget.children.length - 1).clamp(0, 1 << 20) +
+        widget.blockDuration,
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    // Start after the first frame so the choreography reveals a laid-out
+    // page rather than racing the initial build.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && _controller.status == AnimationStatus.dismissed) {
+        _controller.forward();
+      }
+    });
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) {
+      _controller.value = 1;
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Interval _intervalFor(int index) {
+    final total = _controller.duration!.inMilliseconds;
+    if (total <= 0) return const Interval(0, 1);
+    final start = widget.step.inMilliseconds * index;
+    final end = start + widget.blockDuration.inMilliseconds;
+    return Interval(
+      (start / total).clamp(0.0, 1.0),
+      (end / total).clamp(0.0, 1.0),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: widget.crossAxisAlignment,
+      children: [
+        for (var i = 0; i < widget.children.length; i++)
+          _RevealItem(
+            animation: _controller,
+            interval: _intervalFor(i),
+            slideDistance: widget.slideDistance,
+            curve: widget.curve,
+            child: widget.children[i],
+          ),
+      ],
+    );
   }
 }
