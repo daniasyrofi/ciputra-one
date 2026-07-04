@@ -32,10 +32,9 @@ const categoryItems = <String, List<CategoryItem>>{
       images: [
         'assets/images/banner_smart_living.png',
         'assets/images/banner_discover.png',
-        'assets/images/property_3.png',
       ],
-      title: 'Morning Yoga at Clubhouse',
-      subtitle: 'Today 07:00 · Sentul Clubhouse',
+      title: 'Morning Yoga at Eco Club',
+      subtitle: 'Today 07:00 · Eco Club',
       badge: '12 slots left',
     ),
     CategoryItem(
@@ -43,8 +42,8 @@ const categoryItems = <String, List<CategoryItem>>{
         'assets/images/property_3.png',
         'assets/images/banner_smart_living.png',
       ],
-      title: 'Kids Art Session',
-      subtitle: 'Sat 10:00 · Community Hall',
+      title: 'Kids Art Workshop',
+      subtitle: 'Sat 10:00 · Amphitheater Park',
     ),
     CategoryItem(
       images: [
@@ -52,7 +51,15 @@ const categoryItems = <String, List<CategoryItem>>{
         'assets/images/property_2.png',
       ],
       title: 'Evening Badminton Session',
-      subtitle: 'Today 19:00 · Indoor Court',
+      subtitle: 'Today 19:00 · Sport Center',
+    ),
+    CategoryItem(
+      images: [
+        'assets/images/property_2.png',
+        'assets/images/property_1.png',
+      ],
+      title: 'Sunday Fun Run 5K',
+      subtitle: 'Sun 06:00 · River Park Boulevard',
     ),
   ],
   'Facilities': [
@@ -61,26 +68,34 @@ const categoryItems = <String, List<CategoryItem>>{
         'assets/images/banner_discover.png',
         'assets/images/banner_smart_living.png',
       ],
-      title: 'Swimming Pool',
-      subtitle: '06:00–21:00 · Near Clubhouse',
+      title: 'Eco Club Swimming Pool',
+      subtitle: '06:00–21:00 · Eco Club',
       badge: 'Available now',
-    ),
-    CategoryItem(
-      images: [
-        'assets/images/property_2.png',
-        'assets/images/property_1.png',
-      ],
-      title: 'Function Hall',
-      subtitle: 'By reservation · Slot 14:00',
     ),
     CategoryItem(
       images: [
         'assets/images/banner_smart_living.png',
         'assets/images/property_3.png',
       ],
-      title: 'Gym & Fitness Room',
-      subtitle: '05:30–22:00 · Tower A, L2',
+      title: 'Gym & Fitness Center',
+      subtitle: '05:30–22:00 · Eco Club',
       badge: 'Busy now',
+    ),
+    CategoryItem(
+      images: [
+        'assets/images/property_2.png',
+        'assets/images/property_1.png',
+      ],
+      title: 'Amphitheater & Sport Center',
+      subtitle: 'By reservation · Slot 14:00',
+    ),
+    CategoryItem(
+      images: [
+        'assets/images/property_1.png',
+        'assets/images/banner_discover.png',
+      ],
+      title: 'Jogging Track & Parks',
+      subtitle: 'Open 24 hours · River Park',
     ),
   ],
   'Events': [
@@ -90,15 +105,15 @@ const categoryItems = <String, List<CategoryItem>>{
         'assets/images/banner_discover.png',
       ],
       title: 'Weekend Community Market',
-      subtitle: 'Sat 09 Aug · Central Plaza',
+      subtitle: 'Sat 09 Aug · Amphitheater Park',
     ),
     CategoryItem(
       images: [
         'assets/images/banner_discover.png',
         'assets/images/property_3.png',
       ],
-      title: 'Movie Night at the Lawn',
-      subtitle: 'Fri 15 Aug 19:00 · Green Park',
+      title: 'Sunset Cinema on the Lawn',
+      subtitle: 'Fri 15 Aug 19:00 · Eco Club Lawn',
     ),
     CategoryItem(
       images: [
@@ -106,7 +121,15 @@ const categoryItems = <String, List<CategoryItem>>{
         'assets/images/property_1.png',
       ],
       title: 'Independence Day Celebration',
-      subtitle: 'Sun 17 Aug 07:00 · Main Area',
+      subtitle: 'Sun 17 Aug 07:00 · Amphitheater',
+    ),
+    CategoryItem(
+      images: [
+        'assets/images/property_2.png',
+        'assets/images/banner_smart_living.png',
+      ],
+      title: 'Sentul Trail Walk',
+      subtitle: 'Sat 23 Aug 06:30 · Gunung Pancar',
     ),
   ],
   'Nearby': [
@@ -115,21 +138,31 @@ const categoryItems = <String, List<CategoryItem>>{
         'assets/images/property_2.png',
         'assets/images/banner_smart_living.png',
       ],
-      title: 'Ciputra Mall Sentul',
-      subtitle: '8 min · Open until 22:00',
-    ),
-    CategoryItem(
-      images: ['assets/images/property_1.png'],
-      title: 'Sentul Medical Center',
-      subtitle: '6 min · Open 24 hours',
+      title: 'AEON Mall Sentul City',
+      subtitle: '7 min · Open until 22:00',
     ),
     CategoryItem(
       images: [
-        'assets/images/banner_smart_living.png',
+        'assets/images/property_1.png',
+      ],
+      title: 'RS EMC Sentul',
+      subtitle: '7 min · Open 24 hours',
+    ),
+    CategoryItem(
+      images: [
+        'assets/images/property_3.png',
+        'assets/images/property_1.png',
+      ],
+      title: 'Sirkuit Internasional Sentul',
+      subtitle: '3 min · Event days only',
+    ),
+    CategoryItem(
+      images: [
+        'assets/images/banner_discover.png',
         'assets/images/property_2.png',
       ],
-      title: 'Daily Mart',
-      subtitle: '3 min · Open until 23:00',
+      title: 'Jungleland Adventure Park',
+      subtitle: '15 min · Open until 17:00',
     ),
   ],
   'Offers': [
@@ -139,14 +172,16 @@ const categoryItems = <String, List<CategoryItem>>{
         'assets/images/banner_discover.png',
       ],
       title: '20% Off Weekend Brunch',
-      subtitle: 'The Garden Café · until 31 Aug',
+      subtitle: 'Eco Club Café · until 31 Aug',
       badge: '20% OFF',
       featured: true,
     ),
     CategoryItem(
-      images: ['assets/images/property_2.png'],
+      images: [
+        'assets/images/property_2.png',
+      ],
       title: 'Free Parking for 2 Hours',
-      subtitle: 'Ciputra Mall · today only',
+      subtitle: 'AEON Mall Sentul · today only',
       badge: 'Today only',
     ),
     CategoryItem(
@@ -154,9 +189,18 @@ const categoryItems = <String, List<CategoryItem>>{
         'assets/images/banner_discover.png',
         'assets/images/banner_smart_living.png',
       ],
-      title: 'Buy 1 Get 1 Coffee',
-      subtitle: 'Kopi Corner · until Sunday',
+      title: 'Buy 1 Get 1 Ticket',
+      subtitle: 'Jungleland · until Sunday',
       badge: 'B1G1',
+    ),
+    CategoryItem(
+      images: [
+        'assets/images/banner_smart_living.png',
+        'assets/images/property_3.png',
+      ],
+      title: 'Free Gym Trial Class',
+      subtitle: 'Eco Club Fitness · this week',
+      badge: 'FREE',
     ),
   ],
 };

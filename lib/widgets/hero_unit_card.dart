@@ -27,9 +27,9 @@ class UnitInfo {
 
 const units = [
   UnitInfo(
-    id: 'puri-london',
-    title: 'Citra Garden\nPuri London',
-    subtitle: 'Cluster Alma • AD/23',
+    id: 'park-avenue',
+    title: 'New Park\nAvenue',
+    subtitle: 'Citra Sentul Raya • AD/23',
     badge: 'UNIT OWNER',
     hasBill: true,
   ),

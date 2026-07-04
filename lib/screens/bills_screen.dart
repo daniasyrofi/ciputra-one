@@ -56,7 +56,7 @@ class BillsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Citra Garden Puri London • Cluster Alma • AD/23',
+                  'New Park Avenue • Citra Sentul Raya • AD/23',
                   style: AppText.footnote.copyWith(color: AppColors.gray),
                 ),
                 const SizedBox(height: 16),

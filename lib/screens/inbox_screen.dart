@@ -11,8 +11,8 @@ class InboxScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     const messages = [
       ('Management Office', 'Your access card request has been approved.', '2h'),
-      ('Security', 'Guest "Rani" checked in at the North Gate.', '5h'),
-      ('Ciputra Club', 'Weekend yoga class is back — book your spot.', '1d'),
+      ('Security', 'Guest "Rani" checked in at the Main Gate.', '5h'),
+      ('Eco Club', 'Weekend yoga class is back — book your spot.', '1d'),
     ];
 
     return SafeArea(

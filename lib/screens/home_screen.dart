@@ -490,7 +490,7 @@ void _showProfileSheet(BuildContext context) {
             Text('Dani Asyrofi', style: AppText.title3Em),
             const SizedBox(height: 4),
             Text(
-              'Unit Owner • Citra Garden Puri London AD/23',
+              'Unit Owner • New Park Avenue AD/23',
               style: AppText.footnote.copyWith(color: AppColors.gray),
             ),
             const SizedBox(height: 16),

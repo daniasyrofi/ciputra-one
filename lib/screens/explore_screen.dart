@@ -10,10 +10,10 @@ class ExploreScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     const spots = [
-      ('assets/images/banner_discover.png', 'The Lagoon Pool'),
+      ('assets/images/banner_discover.png', 'Eco Club'),
       ('assets/images/property_1.png', 'Cluster Rhine'),
-      ('assets/images/banner_smart_living.png', 'Show Unit Alma'),
-      ('assets/images/property_2.png', 'Cluster Seine'),
+      ('assets/images/banner_smart_living.png', 'New Park Avenue Show Unit'),
+      ('assets/images/property_2.png', 'Tiber Highland'),
     ];
 
     return SafeArea(
