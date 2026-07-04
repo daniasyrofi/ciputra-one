@@ -393,7 +393,7 @@ const locationCategoryItems =
         ],
         title: 'Sunrise Golf Session',
         subtitle: 'Today 06:00 · Ciputra Golf',
-        badge: '4 flights left',
+        badge: '4 tee times left',
       ),
       CategoryItem(
         images: [
