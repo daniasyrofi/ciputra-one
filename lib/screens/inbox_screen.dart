@@ -13,7 +13,7 @@ class InboxScreen extends StatelessWidget {
     const messages = [
       ('Management Office', 'Your access card request has been approved.', '2h'),
       ('Security', 'Guest "Rani" checked in at the Main Gate.', '5h'),
-      ('Eco Club', 'Weekend yoga class is back — book your spot.', '1d'),
+      ('Eco Club', 'Weekend yoga class is back. Book your spot.', '1d'),
     ];
 
     return SafeArea(

@@ -22,7 +22,7 @@ class Booking {
 }
 
 /// A maintenance/issue report. Research (resident complaint apps) stresses
-/// visible, staged status tracking — hence the [ReportStatus] ladder.
+/// visible, staged status tracking, hence the [ReportStatus] ladder.
 enum ReportStatus { submitted, inReview, assigned, resolved }
 
 extension ReportStatusInfo on ReportStatus {

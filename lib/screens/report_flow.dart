@@ -119,7 +119,7 @@ class _ReportFlowScreenState extends State<ReportFlowScreen> {
       children: [
         Text("What's the issue?", style: AppText.title3Em),
         const SizedBox(height: 4),
-        Text('Pick the closest category — you can add detail next.',
+        Text('Pick the closest category. You can add detail next.',
             style: AppText.footnote.copyWith(color: AppColors.gray)),
         const SizedBox(height: 16),
         GridView.count(
@@ -223,7 +223,7 @@ class _ReportFlowScreenState extends State<ReportFlowScreen> {
               const SizedBox(height: 24),
               Text('Add photos', style: AppText.headline),
               const SizedBox(height: 4),
-              Text('Optional — a photo helps the technician prepare.',
+              Text('Optional. A photo helps the technician prepare.',
                   style: AppText.footnote.copyWith(color: AppColors.gray)),
               const SizedBox(height: 12),
               Row(
@@ -281,7 +281,7 @@ class _ReportFlowScreenState extends State<ReportFlowScreen> {
                 controller: _areaController,
                 textCapitalization: TextCapitalization.sentences,
                 decoration: InputDecoration(
-                  hintText: 'Area within unit (e.g. Kitchen) — optional',
+                  hintText: 'Area within unit (e.g. Kitchen), optional',
                   hintStyle: AppText.footnote.copyWith(color: AppColors.gray),
                   filled: true,
                   fillColor: AppColors.surface,
@@ -523,7 +523,7 @@ class _ReportFlowScreenState extends State<ReportFlowScreen> {
   }
 }
 
-/// Single report with its staged status timeline — the core of the research's
+/// Single report with its staged status timeline: the core of the research's
 /// "make progress visible" recommendation.
 class ReportDetailScreen extends StatelessWidget {
   const ReportDetailScreen({super.key, required this.report});

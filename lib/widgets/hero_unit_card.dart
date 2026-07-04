@@ -36,7 +36,7 @@ class UnitInfo {
 }
 
 /// A real Ciputra township: one brand (logo) and one or more owned units.
-/// This is the single source of truth for "location" — the header's
+/// This is the single source of truth for "location": the header's
 /// "Choose Location" sheet and the unit-card pager both read the same
 /// [townships] list, so they can never disagree on what's active.
 class Township {
@@ -55,7 +55,7 @@ class Township {
   final String? logoAsset;
   final String? logoText;
 
-  /// Wrap the logo in a white chip — for full-color marks that would lose
+  /// Wrap the logo in a white chip, for full-color marks that would lose
   /// contrast painted directly on the teal hero.
   final bool logoOnChip;
 }
@@ -63,7 +63,7 @@ class Township {
 /// Real Ciputra townships, researched Jul 2026. Citra Sentul Raya has two
 /// owned units in different blocks (New Park Avenue: premium; Cluster
 /// Volga: entry-level) to show that a household's units within one
-/// township can differ in tier — swiping between them never changes the
+/// township can differ in tier; swiping between them never changes the
 /// township/location itself.
 const townships = [
   Township(
@@ -123,12 +123,12 @@ const townships = [
 UnitInfo activeUnitOf(AppState state) =>
     townships[state.activeTownship].units[state.activeUnit];
 
-/// Pager of unit access cards *within one township* — switching township
+/// Pager of unit access cards *within one township*; switching township
 /// (via the header's location sheet) mounts a fresh pager for that
 /// township's own units, so units never bleed across locations.
 ///
 /// The active card is always centered, with neighboring units (if any)
-/// peeking symmetrically on both sides — including at the first/last
+/// peeking symmetrically on both sides, including at the first/last
 /// unit, where the peek is simply empty space.
 class UnitCardsPager extends StatefulWidget {
   const UnitCardsPager({

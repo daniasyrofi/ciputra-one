@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-/// Deterministic pseudo-QR for the access prototype — not a scannable code.
+/// Deterministic pseudo-QR for the access prototype, not a scannable code.
 class FakeQr extends StatelessWidget {
   const FakeQr({super.key, required this.seed, this.size = 200});
 

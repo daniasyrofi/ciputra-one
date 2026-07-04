@@ -26,7 +26,7 @@ const _slots = [
   '19:00–21:00',
 ];
 
-/// Booking metadata derived from a facility's name — the category feed only
+/// Booking metadata derived from a facility's name; the category feed only
 /// carries title/subtitle/image, so richer booking context is inferred here.
 typedef _Meta = ({
   String capacity,
@@ -94,7 +94,7 @@ _Meta _metaFor(String name) {
     capacity: 'Open access',
     amenities: ['Open to residents', 'No booking needed'],
     about:
-        'This facility is open to all residents during operating hours — no '
+        'This facility is open to all residents during operating hours, no '
         'reservation required.',
     bookable: false,
   );
@@ -258,7 +258,7 @@ class _FacilityDetailScreen extends StatelessWidget {
                       color: AppColors.green),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text('Open to residents — no booking needed',
+                    child: Text('Open to residents, no booking needed',
                         style: AppText.footnote.copyWith(color: AppColors.gray)),
                   ),
                 ],

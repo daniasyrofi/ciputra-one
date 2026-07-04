@@ -3,7 +3,7 @@ import 'package:heroicons/heroicons.dart';
 
 import '../theme.dart';
 
-/// Per-feature copy for the coming-soon sheet. Unlisted features fall back
+/// Per-feature copy for the coming-soon card. Unlisted features fall back
 /// to a generic message, so any not-yet-built entry point can call
 /// [showComingSoonSheet] without needing an entry here.
 class _Feature {
@@ -76,87 +76,151 @@ const _catalog = <String, _Feature>{
 const _fallback = _Feature(
   icon: HeroIcons.sparkles,
   badge: HeroIcons.clock,
-  description: "We're still building this — it'll be here soon.",
+  description: "We're still building this. It'll be here soon.",
 );
 
-/// Universal "feature coming soon" bottom sheet. Pass the feature or item
-/// name; recognized features show tailored highlights, everything else
-/// shows a clean generic message.
+/// Universal "feature coming soon" card. Pass the feature or item name;
+/// recognized features show tailored highlights, everything else shows a
+/// clean generic message.
+///
+/// Presented as a floating card (rounded on all corners, inset from every
+/// screen edge) rather than an edge-to-edge bottom sheet, with a gentle
+/// scale + fade entrance.
 Future<void> showComingSoonSheet(BuildContext context, String feature) {
   final info = _catalog[feature] ?? _fallback;
 
-  return showModalBottomSheet(
+  return showGeneralDialog(
     context: context,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
-    backgroundColor: Colors.white,
-    builder: (sheetContext) => SafeArea(
+    barrierLabel: feature,
+    barrierDismissible: true,
+    barrierColor: Colors.black.withValues(alpha: 0.45),
+    transitionDuration: const Duration(milliseconds: 380),
+    pageBuilder: (dialogContext, _, _) =>
+        _FloatingCard(feature: feature, info: info),
+    transitionBuilder: (dialogContext, animation, _, child) {
+      final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+      return FadeTransition(
+        opacity: curved,
+        child: ScaleTransition(
+          scale: Tween(begin: 0.94, end: 1.0).animate(curved),
+          alignment: Alignment.center,
+          child: child,
+        ),
+      );
+    },
+  );
+}
+
+class _FloatingCard extends StatelessWidget {
+  const _FloatingCard({required this.feature, required this.info});
+
+  final String feature;
+  final _Feature info;
+
+  @override
+  Widget build(BuildContext context) {
+    final bottomInset = MediaQuery.of(context).padding.bottom;
+
+    return Align(
+      alignment: Alignment.bottomCenter,
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(24, 20, 24, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _IconBadge(icon: info.icon, badge: info.badge),
-            const SizedBox(height: 16),
-            Row(
+        padding: EdgeInsets.fromLTRB(20, 20, 20, bottomInset + 20),
+        child: Container(
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.25),
+                blurRadius: 32,
+                offset: const Offset(0, 12),
+              ),
+            ],
+          ),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Flexible(child: Text(feature, style: AppText.title2Em)),
-                const SizedBox(width: 8),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(
-                    color: AppColors.heroSurface,
-                    borderRadius: BorderRadius.circular(999),
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _IconBadge(icon: info.icon, badge: info.badge),
+                    const Spacer(),
+                    _CloseButton(onTap: () => Navigator.pop(context)),
+                  ],
+                ),
+                const SizedBox(height: 16),
+                Text(feature, style: AppText.title2Em),
+                const SizedBox(height: 8),
+                Text(info.description,
+                    style: AppText.subhead.copyWith(color: AppColors.gray)),
+                if (info.points.isNotEmpty) ...[
+                  const SizedBox(height: 20),
+                  for (final (icon, text) in info.points)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 14),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          HeroIcon(icon, size: 20, color: AppColors.teal),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Text(text,
+                                style: AppText.subhead
+                                    .copyWith(color: AppColors.ink)),
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  height: 52,
+                  child: FilledButton(
+                    onPressed: () => Navigator.pop(context),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.ink,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                    ),
+                    child: Text('Got it',
+                        style: AppText.headline.copyWith(color: Colors.white)),
                   ),
-                  child: Text('Coming soon',
-                      style: AppText.caption2Em.copyWith(color: AppColors.teal)),
                 ),
               ],
             ),
-            const SizedBox(height: 8),
-            Text(info.description,
-                style: AppText.subhead.copyWith(color: AppColors.gray)),
-            if (info.points.isNotEmpty) ...[
-              const SizedBox(height: 20),
-              for (final (icon, text) in info.points)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 14),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      HeroIcon(icon, size: 20, color: AppColors.teal),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Text(text,
-                            style: AppText.subhead.copyWith(color: AppColors.ink)),
-                      ),
-                    ],
-                  ),
-                ),
-            ],
-            const SizedBox(height: 12),
-            SizedBox(
-              width: double.infinity,
-              height: 52,
-              child: FilledButton(
-                onPressed: () => Navigator.pop(sheetContext),
-                style: FilledButton.styleFrom(
-                  backgroundColor: AppColors.ink,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                ),
-                child: Text('Got it',
-                    style: AppText.headline.copyWith(color: Colors.white)),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
+}
+
+class _CloseButton extends StatelessWidget {
+  const _CloseButton({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      behavior: HitTestBehavior.opaque,
+      child: Container(
+        width: 32,
+        height: 32,
+        decoration: const BoxDecoration(
+          color: AppColors.surface,
+          shape: BoxShape.circle,
+        ),
+        child: const HeroIcon(HeroIcons.xMark, size: 16, color: AppColors.gray),
+      ),
+    );
+  }
 }
 
 class _IconBadge extends StatelessWidget {

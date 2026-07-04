@@ -35,7 +35,7 @@ class BillsScreen extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    Text('IPL Maintenance — July', style: AppText.headline),
+                    Text('IPL Maintenance · July', style: AppText.headline),
                     Container(
                       padding: const EdgeInsets.symmetric(
                           horizontal: 8, vertical: 4),
@@ -111,7 +111,7 @@ class BillsScreen extends StatelessWidget {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Water — June', style: AppText.headline),
+                    Text('Water · June', style: AppText.headline),
                     const SizedBox(height: 2),
                     Text('IDR 342,000',
                         style:
@@ -170,7 +170,7 @@ class BillsScreen extends StatelessWidget {
                     Navigator.pop(sheetContext);
                     ScaffoldMessenger.of(context).showSnackBar(
                       const SnackBar(
-                        content: Text('Bill paid — thank you!'),
+                        content: Text('Bill paid. Thank you!'),
                         behavior: SnackBarBehavior.floating,
                       ),
                     );

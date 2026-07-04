@@ -484,7 +484,7 @@ void _handleQuickAction(BuildContext context, String label) {
   }
 }
 
-/// My Unit gives quick access to the resident's bookings and reports —
+/// My Unit gives quick access to the resident's bookings and reports,
 /// the two flows' "my list" views live behind it.
 void _showMyUnitSheet(BuildContext context) {
   final state = AppScope.of(context);
@@ -638,7 +638,7 @@ void _showSavedSheet(BuildContext context) {
                 padding: const EdgeInsets.symmetric(vertical: 24),
                 child: Center(
                   child: Text(
-                    'Nothing saved yet — tap the bookmark on any card.',
+                    'Nothing saved yet. Tap the bookmark on any card.',
                     style: AppText.footnote.copyWith(color: AppColors.gray),
                   ),
                 ),

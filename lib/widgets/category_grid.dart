@@ -7,7 +7,7 @@ import 'reveal_image.dart';
 
 /// One card in the category feed. Airbnb-style: swipeable square gallery,
 /// title + a single decision-critical line, and at most one badge (only
-/// when it truly matters — scarcity, status, or value).
+/// when it truly matters: scarcity, status, or value).
 class CategoryItem {
   const CategoryItem({
     required this.images,
@@ -565,7 +565,7 @@ const locationCategoryItems =
 };
 
 /// Category feed: featured items as full-width banners, the rest in a
-/// responsive grid (2 cols <600dp, 3 medium, 4 expanded — Material 3).
+/// responsive grid (2 cols <600dp, 3 medium, 4 expanded; Material 3).
 class CategoryGrid extends StatelessWidget {
   const CategoryGrid({
     super.key,
@@ -578,7 +578,7 @@ class CategoryGrid extends StatelessWidget {
   final bool loading;
 
   /// When set, tapping a card invokes this instead of the default preview
-  /// snackbar — e.g. Facilities routes to the booking flow.
+  /// snackbar; e.g. Facilities routes to the booking flow.
   final void Function(CategoryItem item)? onItemTap;
 
   @override
@@ -648,7 +648,7 @@ class CategoryGrid extends StatelessWidget {
   }
 }
 
-/// Square, in-card swipeable photo gallery — browse photos without opening
+/// Square, in-card swipeable photo gallery: browse photos without opening
 /// the detail page, like Airbnb listing cards.
 class _GalleryCard extends StatefulWidget {
   const _GalleryCard({required this.item, this.onTap});

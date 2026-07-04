@@ -8,14 +8,14 @@ class AppState extends ChangeNotifier {
   bool notificationsRead = false;
 
   /// Which township (location) is active, and which of ITS units. Units
-  /// are scoped to a township — switching township always resets the unit
+  /// are scoped to a township: switching township always resets the unit
   /// to 0, so a unit from one location never leaks into another.
   int activeTownship = 0;
   int activeUnit = 0;
   final Set<String> saved = {};
 
   /// Facility bookings and maintenance reports the resident has filed,
-  /// newest first. Prototype-local — reset on reload.
+  /// newest first. Prototype-local, reset on reload.
   final List<Booking> bookings = [];
   final List<Report> reports = [];
   int _seq = 0;
@@ -40,7 +40,7 @@ class AppState extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The active unit is the single source of truth for "location" — no
+  /// The active unit is the single source of truth for "location"; no
   /// separate field to drift out of sync with the unit card the user is on.
   void setActiveUnit(int i) {
     if (activeUnit == i) return;
