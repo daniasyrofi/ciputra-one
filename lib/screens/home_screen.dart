@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:heroicons/heroicons.dart';
 
 import '../app_state.dart';
 import '../theme.dart';
@@ -38,11 +39,11 @@ const _properties = [
 ];
 
 const _chips = [
-  (Icons.auto_awesome_outlined, 'Activity'),
-  (Icons.apartment_outlined, 'Facilities'),
-  (Icons.insert_chart_outlined_outlined, 'Events'),
-  (Icons.near_me_outlined, 'Nearby'),
-  (Icons.sell_outlined, 'Offers'),
+  (HeroIcons.sparkles, 'Activity'),
+  (HeroIcons.buildingOffice2, 'Facilities'),
+  (HeroIcons.presentationChartLine, 'Events'),
+  (HeroIcons.map, 'Nearby'),
+  (HeroIcons.tag, 'Offers'),
 ];
 
 const _quickActions = [
@@ -131,7 +132,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                       child: Row(
                         children: [
-                          Icon(
+                          HeroIcon(
                             _chips[i].$1,
                             size: 16,
                             color: active ? Colors.white : AppColors.secondary,
@@ -213,13 +214,15 @@ class _HomeHeader extends StatelessWidget {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    const Icon(Icons.location_on_outlined,
+                    const HeroIcon(HeroIcons.mapPin,
                         size: 20, color: AppColors.ink),
                     const SizedBox(width: 4),
                     Text(state.location, style: AppText.headline),
                     const SizedBox(width: 4),
-                    const Icon(Icons.keyboard_arrow_down,
-                        size: 20, color: AppColors.ink),
+                    const HeroIcon(HeroIcons.chevronDown,
+                        style: HeroIconStyle.solid,
+                        size: 16,
+                        color: AppColors.ink),
                   ],
                 ),
               ],
@@ -244,8 +247,12 @@ class _HomeHeader extends StatelessWidget {
                       color: AppColors.teal,
                       shape: BoxShape.circle,
                     ),
-                    child: const Icon(Icons.notifications,
-                        size: 24, color: Colors.white),
+                    child: const Center(
+                      child: HeroIcon(HeroIcons.bell,
+                          style: HeroIconStyle.solid,
+                          size: 22,
+                          color: Colors.white),
+                    ),
                   ),
                 ),
                 if (state.unreadCount > 0)
@@ -337,11 +344,12 @@ void _showLocationSheet(BuildContext context) {
                   state.setLocation(loc);
                   Navigator.pop(sheetContext);
                 },
-                leading: const Icon(Icons.location_on_outlined,
-                    color: AppColors.teal),
+                leading: const HeroIcon(HeroIcons.mapPin,
+                    size: 22, color: AppColors.teal),
                 title: Text(loc, style: AppText.body),
                 trailing: loc == state.location
-                    ? const Icon(Icons.check_circle, color: AppColors.teal)
+                    ? const HeroIcon(HeroIcons.checkCircle,
+                        style: HeroIconStyle.solid, color: AppColors.teal)
                     : null,
               ),
           ],
@@ -374,7 +382,7 @@ void _showNotificationsSheet(BuildContext context) {
               contentPadding: EdgeInsets.zero,
               leading: CircleAvatar(
                 backgroundColor: AppColors.heroSurface,
-                child: Icon(Icons.receipt_long, color: AppColors.teal),
+                child: HeroIcon(HeroIcons.documentText, size: 20, color: AppColors.teal),
               ),
               title: Text('IPL bill is due soon'),
               subtitle: Text('Pay before 10 Jul to avoid late fees.'),
@@ -383,7 +391,7 @@ void _showNotificationsSheet(BuildContext context) {
               contentPadding: EdgeInsets.zero,
               leading: CircleAvatar(
                 backgroundColor: AppColors.heroSurface,
-                child: Icon(Icons.inventory_2_outlined, color: AppColors.teal),
+                child: HeroIcon(HeroIcons.archiveBox, size: 20, color: AppColors.teal),
               ),
               title: Text('Package at the lobby'),
               subtitle: Text('A courier dropped off a package for AD/23.'),

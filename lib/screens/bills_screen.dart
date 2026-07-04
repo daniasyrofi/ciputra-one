@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:heroicons/heroicons.dart';
 
 import '../app_state.dart';
 import '../theme.dart';
@@ -80,8 +81,10 @@ class BillsScreen extends StatelessWidget {
                 else
                   Row(
                     children: [
-                      const Icon(Icons.check_circle,
-                          size: 18, color: Color(0xFF1B7A45)),
+                      const HeroIcon(HeroIcons.checkCircle,
+                          style: HeroIconStyle.solid,
+                          size: 18,
+                          color: Color(0xFF1B7A45)),
                       const SizedBox(width: 6),
                       Text(
                         'Paid just now via prototype wallet',

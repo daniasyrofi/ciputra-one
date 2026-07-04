@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:heroicons/heroicons.dart';
 
 import '../theme.dart';
 import 'fake_qr.dart';
@@ -117,7 +118,8 @@ class _AccessSheetState extends State<AccessSheet> {
                 backgroundColor: AppColors.ink,
                 shape: const StadiumBorder(),
               ),
-              icon: const Icon(Icons.refresh, size: 18, color: Colors.white),
+              icon: const HeroIcon(HeroIcons.arrowPath,
+                  size: 18, color: Colors.white),
               label: Text(
                 'Refresh Code',
                 style: AppText.caption1Em.copyWith(color: Colors.white),

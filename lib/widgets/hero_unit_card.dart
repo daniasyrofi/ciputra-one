@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:heroicons/heroicons.dart';
 
 import '../app_state.dart';
 import '../screens/root_shell.dart';
@@ -78,7 +79,7 @@ class HeroUnitCard extends StatelessWidget {
                                     ),
                                   ),
                                   const SizedBox(width: 2),
-                                  const Icon(Icons.verified_user_outlined,
+                                  const HeroIcon(HeroIcons.shieldCheck,
                                       size: 10, color: Colors.white),
                                 ],
                               ),
@@ -117,8 +118,10 @@ class HeroUnitCard extends StatelessWidget {
                               backgroundColor: AppColors.ink,
                               shape: const StadiumBorder(),
                             ),
-                            icon: const Icon(Icons.qr_code,
-                                size: 20, color: Colors.white),
+                            icon: const HeroIcon(HeroIcons.qrCode,
+                                style: HeroIconStyle.solid,
+                                size: 20,
+                                color: Colors.white),
                             label: Text(
                               'Tap to Access',
                               style: AppText.caption1Em
@@ -165,8 +168,10 @@ class _BillStrip extends StatelessWidget {
           children: [
             Row(
               children: [
-                const Icon(Icons.calendar_month,
-                    size: 16, color: AppColors.teal),
+                const HeroIcon(HeroIcons.calendarDays,
+                    style: HeroIconStyle.solid,
+                    size: 16,
+                    color: AppColors.teal),
                 const SizedBox(width: 4),
                 Text(
                   '1 bill is waiting for payment',
@@ -180,8 +185,10 @@ class _BillStrip extends StatelessWidget {
                   'View Bill',
                   style: AppText.caption2Em.copyWith(color: AppColors.teal),
                 ),
-                const Icon(Icons.chevron_right,
-                    size: 14, color: AppColors.teal),
+                const HeroIcon(HeroIcons.chevronRight,
+                    style: HeroIconStyle.solid,
+                    size: 12,
+                    color: AppColors.teal),
               ],
             ),
           ],

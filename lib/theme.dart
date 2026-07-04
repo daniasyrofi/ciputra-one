@@ -17,64 +17,58 @@ class AppColors {
   static const gray = Color(0xFF434843);
   static const cardInk = Color(0xFF1C1B1B);
   static const priceInk = Color(0xFF061B0E);
+  static const green = Color(0xFF1B7A45);
+  static const greenSoft = Color(0xFFDDF3E4);
 }
 
-/// iOS type ramp used across the design. SF Pro weight 590 maps to w600.
+/// 4pt spacing grid. Screen gutter is 20 (from the Figma frame).
+class AppSpace {
+  AppSpace._();
+
+  static const gutter = 20.0;
+  static const xs = 4.0;
+  static const sm = 8.0;
+  static const md = 12.0;
+  static const lg = 16.0;
+  static const xl = 20.0;
+  static const xxl = 24.0;
+}
+
+/// iOS type ramp per Apple HIG (size / leading / tracking), rendered in
+/// Inter as the closest bundled stand-in for SF Pro. "Emphasized" = w600.
 class AppText {
   AppText._();
 
-  static const caption2 = TextStyle(
-      fontSize: 11, height: 13 / 11, letterSpacing: 0.06, color: AppColors.ink);
-  static const caption2Em = TextStyle(
-      fontSize: 11,
-      height: 13 / 11,
-      letterSpacing: 0.06,
-      fontWeight: FontWeight.w600,
-      color: AppColors.ink);
-  static const caption1 = TextStyle(
-      fontSize: 12, height: 16 / 12, color: AppColors.ink);
-  static const caption1Em = TextStyle(
-      fontSize: 12,
-      height: 16 / 12,
-      fontWeight: FontWeight.w600,
-      color: AppColors.ink);
-  static const footnote = TextStyle(
-      fontSize: 13,
-      height: 18 / 13,
-      letterSpacing: -0.08,
-      color: AppColors.ink);
-  static const footnoteEm = TextStyle(
-      fontSize: 13,
-      height: 18 / 13,
-      letterSpacing: -0.08,
-      fontWeight: FontWeight.w600,
-      color: AppColors.ink);
-  static const subheadEm = TextStyle(
-      fontSize: 15,
-      height: 20 / 15,
-      letterSpacing: -0.23,
-      fontWeight: FontWeight.w600,
-      color: AppColors.ink);
-  static const body = TextStyle(
-      fontSize: 17,
-      height: 22 / 17,
-      letterSpacing: -0.43,
-      color: AppColors.ink);
-  static const headline = TextStyle(
-      fontSize: 17,
-      height: 22 / 17,
-      letterSpacing: -0.43,
-      fontWeight: FontWeight.w600,
-      color: AppColors.ink);
-  static const title3Em = TextStyle(
-      fontSize: 20,
-      height: 25 / 20,
-      letterSpacing: -0.45,
-      fontWeight: FontWeight.w600,
-      color: AppColors.cardInk);
-  static const title2 = TextStyle(
-      fontSize: 22,
-      height: 28 / 22,
-      letterSpacing: -0.26,
-      color: AppColors.ink);
+  static const _family = 'Inter';
+
+  static TextStyle _style(
+    double size,
+    double leading,
+    double tracking,
+    FontWeight weight,
+  ) =>
+      TextStyle(
+        fontFamily: _family,
+        fontSize: size,
+        height: leading / size,
+        letterSpacing: tracking,
+        fontWeight: weight,
+        color: AppColors.ink,
+      );
+
+  static final caption2 = _style(11, 13, 0.06, FontWeight.w400);
+  static final caption2Em = _style(11, 13, 0.06, FontWeight.w600);
+  static final caption1 = _style(12, 16, 0, FontWeight.w400);
+  static final caption1Em = _style(12, 16, 0, FontWeight.w600);
+  static final footnote = _style(13, 18, -0.08, FontWeight.w400);
+  static final footnoteEm = _style(13, 18, -0.08, FontWeight.w600);
+  static final subhead = _style(15, 20, -0.24, FontWeight.w400);
+  static final subheadEm = _style(15, 20, -0.24, FontWeight.w600);
+  static final body = _style(17, 22, -0.41, FontWeight.w400);
+  static final headline = _style(17, 22, -0.41, FontWeight.w600);
+  static final title3 = _style(20, 25, -0.38, FontWeight.w400);
+  static final title3Em = _style(20, 25, -0.38, FontWeight.w600)
+      .copyWith(color: AppColors.cardInk);
+  static final title2 = _style(22, 28, -0.26, FontWeight.w400);
+  static final title2Em = _style(22, 28, -0.26, FontWeight.w600);
 }

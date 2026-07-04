@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:heroicons/heroicons.dart';
 
 import '../theme.dart';
 import '../widgets/access_sheet.dart';
@@ -102,30 +103,26 @@ class _BottomNav extends StatelessWidget {
             child: Row(
               children: [
                 _NavItem(
-                  icon: Icons.home_work_outlined,
-                  activeIcon: Icons.home_work,
+                  icon: HeroIcons.homeModern,
                   label: 'Home',
                   active: current == 0,
                   onTap: () => onSelect(0),
                 ),
                 _NavItem(
-                  icon: Icons.language,
-                  activeIcon: Icons.language,
+                  icon: HeroIcons.globeAlt,
                   label: 'Explore',
                   active: current == 1,
                   onTap: () => onSelect(1),
                 ),
                 const Expanded(child: SizedBox()),
                 _NavItem(
-                  icon: Icons.description_outlined,
-                  activeIcon: Icons.description,
+                  icon: HeroIcons.documentText,
                   label: 'Bills',
                   active: current == 2,
                   onTap: () => onSelect(2),
                 ),
                 _NavItem(
-                  icon: Icons.chat_bubble_outline,
-                  activeIcon: Icons.chat_bubble,
+                  icon: HeroIcons.chatBubbleBottomCenterText,
                   label: 'Inbox',
                   active: current == 3,
                   onTap: () => onSelect(3),
@@ -155,7 +152,12 @@ class _BottomNav extends StatelessWidget {
                         ),
                       ],
                     ),
-                    child: const Icon(Icons.qr_code, color: Colors.white, size: 26),
+                    child: const Center(
+                      child: HeroIcon(HeroIcons.qrCode,
+                          style: HeroIconStyle.solid,
+                          size: 26,
+                          color: Colors.white),
+                    ),
                   ),
                   const SizedBox(height: 4),
                   Text(
@@ -175,14 +177,12 @@ class _BottomNav extends StatelessWidget {
 class _NavItem extends StatelessWidget {
   const _NavItem({
     required this.icon,
-    required this.activeIcon,
     required this.label,
     required this.active,
     required this.onTap,
   });
 
-  final IconData icon;
-  final IconData activeIcon;
+  final HeroIcons icon;
   final String label;
   final bool active;
   final VoidCallback onTap;
@@ -197,7 +197,12 @@ class _NavItem extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(active ? activeIcon : icon, size: 24, color: color),
+            HeroIcon(
+              icon,
+              style: active ? HeroIconStyle.solid : HeroIconStyle.outline,
+              size: 24,
+              color: color,
+            ),
             const SizedBox(height: 4),
             Text(
               label,

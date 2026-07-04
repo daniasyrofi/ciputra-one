@@ -28,6 +28,7 @@ class _CiputraAppState extends State<CiputraApp> {
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           useMaterial3: true,
+          fontFamily: 'Inter',
           scaffoldBackgroundColor: Colors.white,
           colorScheme: ColorScheme.fromSeed(seedColor: AppColors.teal),
           splashFactory: NoSplash.splashFactory,

@@ -1,6 +1,7 @@
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
+import 'package:heroicons/heroicons.dart';
 
 import '../app_state.dart';
 import '../theme.dart';
@@ -96,10 +97,15 @@ class _PropertyCardState extends State<PropertyCard> {
                                 color: Colors.white.withValues(alpha: 0.2),
                               ),
                             ),
-                            child: Icon(
-                              saved ? Icons.bookmark : Icons.bookmark_border,
-                              size: 20,
-                              color: saved ? AppColors.teal : Colors.white,
+                            child: Center(
+                              child: HeroIcon(
+                                HeroIcons.bookmark,
+                                style: saved
+                                    ? HeroIconStyle.solid
+                                    : HeroIconStyle.outline,
+                                size: 20,
+                                color: saved ? AppColors.teal : Colors.white,
+                              ),
                             ),
                           ),
                         ),
@@ -157,7 +163,10 @@ class _PropertyCardState extends State<PropertyCard> {
                       Text(p.name, style: AppText.title3Em),
                       Row(
                         children: [
-                          const Icon(Icons.star, size: 16, color: Colors.black),
+                          const HeroIcon(HeroIcons.star,
+                              style: HeroIconStyle.solid,
+                              size: 16,
+                              color: Colors.black),
                           const SizedBox(width: 2),
                           Text('${p.rating}', style: AppText.footnoteEm),
                           const SizedBox(width: 2),
