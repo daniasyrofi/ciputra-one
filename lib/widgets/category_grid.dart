@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
 
 import '../theme.dart';
+import 'reveal_image.dart';
 
 /// One card in the Airbnb-style category grid. The same shape serves all
 /// five categories; fields map per category (schedule = hours / distance /
@@ -47,7 +48,7 @@ const categoryItems = <String, List<CategoryItem>>{
       cta: 'Join Activity',
     ),
     CategoryItem(
-      image: 'assets/images/banner_connected.png',
+      image: 'assets/images/property_1.png',
       title: 'Evening Badminton Session',
       category: 'Sports',
       schedule: 'Today, 19:00–20:00',
@@ -96,7 +97,7 @@ const categoryItems = <String, List<CategoryItem>>{
       cta: 'View Event',
     ),
     CategoryItem(
-      image: 'assets/images/banner_connected.png',
+      image: 'assets/images/banner_discover.png',
       title: 'Movie Night at the Lawn',
       category: 'Family Friendly',
       schedule: 'Fri, 15 Aug · 19:00',
@@ -163,7 +164,7 @@ const categoryItems = <String, List<CategoryItem>>{
       cta: 'View Promo',
     ),
     CategoryItem(
-      image: 'assets/images/banner_connected.png',
+      image: 'assets/images/banner_discover.png',
       title: 'Buy 1 Get 1 Coffee',
       category: 'Kopi Corner',
       schedule: 'Exclusive app offer',
@@ -236,7 +237,7 @@ class _ItemCard extends StatelessWidget {
               children: [
                 ClipRRect(
                   borderRadius: BorderRadius.circular(14),
-                  child: Image.asset(item.image, fit: BoxFit.cover),
+                  child: RevealImage(item.image),
                 ),
                 Positioned(
                   top: 10,

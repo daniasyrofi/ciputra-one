@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
+import 'reveal_image.dart';
 
 class _Banner {
   const _Banner(this.image, this.color, this.title, this.caption);
@@ -18,7 +19,7 @@ const _banners = [
       'Smart Living\nStarts Here', 'Access your home and\nfacilities in one app.'),
   _Banner('assets/images/banner_discover.png', AppColors.navy,
       'Discover More\nAround You', 'Nearby places and\nlatest promos.'),
-  _Banner('assets/images/banner_connected.png', AppColors.deepTeal,
+  _Banner('assets/images/property_3.png', AppColors.deepTeal,
       'Connected to\nWhat Matters', 'Your home and\nsurroundings.'),
 ];
 
@@ -109,7 +110,7 @@ class _BannerSlide extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(banner.image, fit: BoxFit.cover),
+        RevealImage(banner.image),
         DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(

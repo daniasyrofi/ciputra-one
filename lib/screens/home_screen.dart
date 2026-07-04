@@ -45,6 +45,17 @@ class _HomeScreenState extends State<HomeScreen> {
     super.dispose();
   }
 
+  void _refreshForUnit() {
+    setState(() {
+      _chip = 0;
+      _loading = true;
+    });
+    _loadTimer?.cancel();
+    _loadTimer = Timer(const Duration(milliseconds: 650), () {
+      if (mounted) setState(() => _loading = false);
+    });
+  }
+
   void _selectChip(int i) {
     if (i == _chip) return;
     setState(() {
@@ -74,7 +85,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 6),
-            child: const UnitCardsPager(),
+            child: UnitCardsPager(onUnitChanged: (_) => _refreshForUnit()),
           ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 6),

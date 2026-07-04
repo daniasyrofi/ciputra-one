@@ -5,6 +5,7 @@ import '../app_state.dart';
 import '../screens/root_shell.dart';
 import '../theme.dart';
 import 'access_sheet.dart';
+import 'reveal_image.dart';
 
 /// A unit the resident can access. The card behaves like a physical access
 /// card: fixed proportions, swipeable when the user has more than one unit.
@@ -43,9 +44,12 @@ const units = [
 
 /// Pager of unit access cards. The card keeps a fixed, physical-card width;
 /// on wide screens the next card peeks in from the right instead of the
-/// card stretching. Height shrinks when the active bill strip is gone.
+/// card stretching. The bill strip belongs to the *active* unit: it slides
+/// away when swiping to a unit without bills and back in when returning.
 class UnitCardsPager extends StatefulWidget {
-  const UnitCardsPager({super.key});
+  const UnitCardsPager({super.key, this.onUnitChanged});
+
+  final ValueChanged<int>? onUnitChanged;
 
   static const _maxCardWidth = 400.0;
   static const _gap = 8.0;
@@ -80,8 +84,8 @@ class _UnitCardsPagerState extends State<UnitCardsPager> {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final showsBill =
-        units.any((u) => u.hasBill) && !state.billPaid;
+    final active = units[_page.clamp(0, units.length - 1)];
+    final showStrip = active.hasBill && !state.billPaid;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -93,27 +97,58 @@ class _UnitCardsPagerState extends State<UnitCardsPager> {
 
         return Column(
           children: [
-            AnimatedContainer(
-              duration: const Duration(milliseconds: 250),
-              curve: Curves.easeOut,
-              height: showsBill ? 256 : 220,
+            SizedBox(
+              height: 220,
               child: PageView.builder(
                 controller: _controllerFor(fraction),
                 padEnds: false,
+                clipBehavior: Clip.none,
                 itemCount: units.length,
-                onPageChanged: (i) => setState(() => _page = i),
+                onPageChanged: (i) {
+                  setState(() => _page = i);
+                  widget.onUnitChanged?.call(i);
+                },
                 itemBuilder: (_, i) => Padding(
                   padding: const EdgeInsets.only(right: UnitCardsPager._gap),
-                  child: Align(
+                  child: HeroUnitCard(unit: units[i]),
+                ),
+              ),
+            ),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: SizedBox(
+                width: cardW,
+                child: AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 320),
+                  switchInCurve: Curves.easeOutCubic,
+                  switchOutCurve: Curves.easeInCubic,
+                  transitionBuilder: (child, animation) => SizeTransition(
+                    sizeFactor: animation,
                     alignment: Alignment.topCenter,
-                    child: HeroUnitCard(unit: units[i]),
+                    child: FadeTransition(opacity: animation, child: child),
                   ),
+                  child: showStrip
+                      ? Container(
+                          key: const ValueKey('bill-strip'),
+                          margin: const EdgeInsets.only(top: 6),
+                          decoration: BoxDecoration(
+                            color: AppColors.heroSurface,
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: _BillStrip(
+                            onTap: () => RootShell.of(context).goToTab(2),
+                          ),
+                        )
+                      : const SizedBox(
+                          key: ValueKey('no-strip'),
+                          width: double.infinity,
+                        ),
                 ),
               ),
             ),
             if (units.length > 1)
               Padding(
-                padding: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.only(top: 10),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -149,26 +184,15 @@ class HeroUnitCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final state = AppScope.of(context);
-    final showBill = unit.hasBill && !state.billPaid;
-
-    return Container(
-      decoration: BoxDecoration(
-        color: AppColors.heroSurface,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(10),
-            child: SizedBox(
-              height: 220,
-              width: double.infinity,
-              child: Stack(
-                fit: StackFit.expand,
-                children: [
-                  Image.asset('assets/images/hero_bg.png', fit: BoxFit.cover),
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(12),
+      child: SizedBox(
+        height: 220,
+        width: double.infinity,
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            const RevealImage('assets/images/hero_bg.png'),
                   Positioned(
                     right: 0,
                     bottom: -5,
@@ -283,17 +307,7 @@ class HeroUnitCard extends StatelessWidget {
                 ],
               ),
             ),
-          ),
-          AnimatedSize(
-            duration: const Duration(milliseconds: 250),
-            curve: Curves.easeOut,
-            child: showBill
-                ? _BillStrip(onTap: () => RootShell.of(context).goToTab(2))
-                : const SizedBox(width: double.infinity),
-          ),
-        ],
-      ),
-    );
+          );
   }
 }
 
