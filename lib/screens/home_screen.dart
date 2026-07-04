@@ -78,7 +78,7 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           const Padding(
             padding: EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-            child: HeroUnitCard(),
+            child: UnitCardsPager(),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),

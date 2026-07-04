@@ -6,13 +6,122 @@ import '../screens/root_shell.dart';
 import '../theme.dart';
 import 'access_sheet.dart';
 
-/// The unit card: teal hero with house render, access button and bill strip.
+/// A unit the resident can access. The card behaves like a physical access
+/// card: fixed proportions, swipeable when the user has more than one unit.
+class UnitInfo {
+  const UnitInfo({
+    required this.id,
+    required this.title,
+    required this.subtitle,
+    required this.badge,
+    required this.hasBill,
+  });
+
+  final String id;
+  final String title;
+  final String subtitle;
+  final String badge;
+  final bool hasBill;
+}
+
+const units = [
+  UnitInfo(
+    id: 'puri-london',
+    title: 'Citra Garden\nPuri London',
+    subtitle: 'Cluster Alma • AD/23',
+    badge: 'UNIT OWNER',
+    hasBill: true,
+  ),
+  UnitInfo(
+    id: 'citra-towers',
+    title: 'Citra Towers\nKemayoran',
+    subtitle: 'North Tower • 18/F',
+    badge: 'TENANT',
+    hasBill: false,
+  ),
+];
+
+/// Pager of unit access cards, capped at a card-like width on wide screens.
+class UnitCardsPager extends StatefulWidget {
+  const UnitCardsPager({super.key});
+
+  /// hero 220 + bill strip 36
+  static const cardHeight = 256.0;
+  static const maxCardWidth = 420.0;
+
+  @override
+  State<UnitCardsPager> createState() => _UnitCardsPagerState();
+}
+
+class _UnitCardsPagerState extends State<UnitCardsPager> {
+  final _controller = PageController();
+  int _page = 0;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: UnitCardsPager.maxCardWidth),
+        child: Column(
+          children: [
+            SizedBox(
+              height: UnitCardsPager.cardHeight,
+              child: PageView.builder(
+                controller: _controller,
+                itemCount: units.length,
+                onPageChanged: (i) => setState(() => _page = i),
+                itemBuilder: (_, i) => Padding(
+                  padding: EdgeInsets.only(right: i < units.length - 1 ? 8 : 0),
+                  child: HeroUnitCard(unit: units[i]),
+                ),
+              ),
+            ),
+            if (units.length > 1)
+              Padding(
+                padding: const EdgeInsets.only(top: 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (var i = 0; i < units.length; i++)
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        margin: const EdgeInsets.symmetric(horizontal: 2),
+                        width: i == _page ? 12 : 4,
+                        height: 4,
+                        decoration: BoxDecoration(
+                          color: i == _page
+                              ? AppColors.teal
+                              : AppColors.teal.withValues(alpha: 0.25),
+                          borderRadius: BorderRadius.circular(2),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One unit access card: teal hero with blended house render, access button
+/// and (when due) the bill strip.
 class HeroUnitCard extends StatelessWidget {
-  const HeroUnitCard({super.key});
+  const HeroUnitCard({super.key, required this.unit});
+
+  final UnitInfo unit;
 
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
+    final showBill = unit.hasBill && !state.billPaid;
 
     return Container(
       decoration: BoxDecoration(
@@ -20,6 +129,7 @@ class HeroUnitCard extends StatelessWidget {
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
           ClipRRect(
             borderRadius: BorderRadius.circular(10),
@@ -35,10 +145,14 @@ class HeroUnitCard extends StatelessWidget {
                     bottom: -5,
                     child: ShaderMask(
                       shaderCallback: (rect) => const RadialGradient(
-                        center: Alignment(0.7, 0.85),
-                        radius: 1.15,
-                        colors: [Colors.white, Colors.white, Colors.transparent],
-                        stops: [0, 0.45, 1],
+                        center: Alignment(0.55, 0.9),
+                        radius: 1.0,
+                        colors: [
+                          Colors.white,
+                          Colors.white54,
+                          Colors.transparent,
+                        ],
+                        stops: [0, 0.55, 0.95],
                       ).createShader(rect),
                       blendMode: BlendMode.dstIn,
                       child: Image.asset(
@@ -52,8 +166,8 @@ class HeroUnitCard extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Padding(
-                        padding:
-                            const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 20, vertical: 10),
                         child: Row(
                           mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
@@ -71,7 +185,7 @@ class HeroUnitCard extends StatelessWidget {
                               child: Row(
                                 children: [
                                   Text(
-                                    'UNIT OWNER',
+                                    unit.badge,
                                     style: AppText.caption2Em.copyWith(
                                       fontSize: 8,
                                       height: 1,
@@ -94,15 +208,15 @@ class HeroUnitCard extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Citra Garden\nPuri London',
+                              unit.title,
                               style:
                                   AppText.title2.copyWith(color: Colors.white),
                             ),
                             const SizedBox(height: 4),
                             Text(
-                              'Cluster Alma • AD/23',
-                              style:
-                                  AppText.footnote.copyWith(color: Colors.white),
+                              unit.subtitle,
+                              style: AppText.footnote
+                                  .copyWith(color: Colors.white),
                             ),
                           ],
                         ),
@@ -113,7 +227,7 @@ class HeroUnitCard extends StatelessWidget {
                           width: double.infinity,
                           height: 44,
                           child: FilledButton.icon(
-                            onPressed: () => showAccessSheet(context),
+                            onPressed: () => showAccessSheet(context, unit),
                             style: FilledButton.styleFrom(
                               backgroundColor: AppColors.ink,
                               shape: const StadiumBorder(),
@@ -139,11 +253,9 @@ class HeroUnitCard extends StatelessWidget {
           AnimatedSize(
             duration: const Duration(milliseconds: 250),
             curve: Curves.easeOut,
-            child: state.billPaid
-                ? const SizedBox(width: double.infinity)
-                : _BillStrip(
-                    onTap: () => RootShell.of(context).goToTab(2),
-                  ),
+            child: showBill
+                ? _BillStrip(onTap: () => RootShell.of(context).goToTab(2))
+                : const SizedBox(width: double.infinity),
           ),
         ],
       ),

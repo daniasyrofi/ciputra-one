@@ -5,19 +5,22 @@ import 'package:heroicons/heroicons.dart';
 
 import '../theme.dart';
 import 'fake_qr.dart';
+import 'hero_unit_card.dart';
 
-Future<void> showAccessSheet(BuildContext context) {
+Future<void> showAccessSheet(BuildContext context, [UnitInfo? unit]) {
   return showModalBottomSheet(
     context: context,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
-    builder: (_) => const AccessSheet(),
+    builder: (_) => AccessSheet(unit: unit ?? units.first),
   );
 }
 
 /// Gate-access QR bottom sheet with a refresh countdown.
 class AccessSheet extends StatefulWidget {
-  const AccessSheet({super.key});
+  const AccessSheet({super.key, required this.unit});
+
+  final UnitInfo unit;
 
   @override
   State<AccessSheet> createState() => _AccessSheetState();
@@ -78,7 +81,7 @@ class _AccessSheetState extends State<AccessSheet> {
           Text('Access QR', style: AppText.title3Em.copyWith(color: Colors.white)),
           const SizedBox(height: 4),
           Text(
-            'Citra Garden Puri London • Cluster Alma • AD/23',
+            '${widget.unit.title.replaceAll('\n', ' ')} • ${widget.unit.subtitle}',
             style: AppText.footnote.copyWith(
               color: Colors.white.withValues(alpha: 0.7),
             ),
