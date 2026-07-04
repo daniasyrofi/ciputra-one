@@ -4,179 +4,164 @@ import 'package:heroicons/heroicons.dart';
 import '../theme.dart';
 import 'reveal_image.dart';
 
-/// One card in the Airbnb-style category grid. The same shape serves all
-/// five categories; fields map per category (schedule = hours / distance /
-/// validity, meta = availability / status / audience / benefit).
+/// One card in the category feed. Airbnb-style: swipeable square gallery,
+/// title + a single decision-critical line, and at most one badge (only
+/// when it truly matters — scarcity, status, or value).
 class CategoryItem {
   const CategoryItem({
-    required this.image,
+    required this.images,
     required this.title,
-    required this.category,
-    required this.schedule,
-    required this.location,
-    required this.meta,
-    required this.cta,
+    required this.subtitle,
+    this.badge,
+    this.featured = false,
   });
 
-  final String image;
+  final List<String> images;
   final String title;
-  final String category;
-  final String schedule;
-  final String location;
-  final String meta;
-  final String cta;
+  final String subtitle;
+  final String? badge;
+
+  /// Featured items render as a full-width banner row to vary the feed rhythm.
+  final bool featured;
 }
 
 const categoryItems = <String, List<CategoryItem>>{
   'Activity': [
     CategoryItem(
-      image: 'assets/images/banner_smart_living.png',
+      images: [
+        'assets/images/banner_smart_living.png',
+        'assets/images/banner_discover.png',
+        'assets/images/property_3.png',
+      ],
       title: 'Morning Yoga at Clubhouse',
-      category: 'Wellness Class',
-      schedule: 'Today, 07:00–08:00',
-      location: 'Sentul Clubhouse',
-      meta: '12 slots left',
-      cta: 'Book Now',
+      subtitle: 'Today 07:00 · Sentul Clubhouse',
+      badge: '12 slots left',
     ),
     CategoryItem(
-      image: 'assets/images/property_3.png',
+      images: [
+        'assets/images/property_3.png',
+        'assets/images/banner_smart_living.png',
+      ],
       title: 'Kids Art Session',
-      category: 'Family Activity',
-      schedule: 'Sat, 10:00–11:30',
-      location: 'Community Hall',
-      meta: 'Registration required',
-      cta: 'Join Activity',
+      subtitle: 'Sat 10:00 · Community Hall',
     ),
     CategoryItem(
-      image: 'assets/images/property_1.png',
+      images: [
+        'assets/images/property_1.png',
+        'assets/images/property_2.png',
+      ],
       title: 'Evening Badminton Session',
-      category: 'Sports',
-      schedule: 'Today, 19:00–20:00',
-      location: 'Indoor Court',
-      meta: 'Available today',
-      cta: 'Reserve Slot',
+      subtitle: 'Today 19:00 · Indoor Court',
     ),
   ],
   'Facilities': [
     CategoryItem(
-      image: 'assets/images/banner_discover.png',
+      images: [
+        'assets/images/banner_discover.png',
+        'assets/images/banner_smart_living.png',
+      ],
       title: 'Swimming Pool',
-      category: 'Resident Facility',
-      schedule: 'Open 06:00–21:00',
-      location: 'Near Clubhouse',
-      meta: 'Available now',
-      cta: 'View Details',
+      subtitle: '06:00–21:00 · Near Clubhouse',
+      badge: 'Available now',
     ),
     CategoryItem(
-      image: 'assets/images/property_2.png',
+      images: [
+        'assets/images/property_2.png',
+        'assets/images/property_1.png',
+      ],
       title: 'Function Hall',
-      category: 'Event Space',
-      schedule: 'Open by reservation',
-      location: 'Capacity 80 people',
-      meta: 'Next slot: 14:00',
-      cta: 'Book Facility',
+      subtitle: 'By reservation · Slot 14:00',
     ),
     CategoryItem(
-      image: 'assets/images/banner_smart_living.png',
+      images: [
+        'assets/images/banner_smart_living.png',
+        'assets/images/property_3.png',
+      ],
       title: 'Gym & Fitness Room',
-      category: 'Wellness Facility',
-      schedule: 'Open 05:30–22:00',
-      location: 'Tower A, Level 2',
-      meta: 'Busy right now',
-      cta: 'See Availability',
+      subtitle: '05:30–22:00 · Tower A, L2',
+      badge: 'Busy now',
     ),
   ],
   'Events': [
     CategoryItem(
-      image: 'assets/images/property_1.png',
+      images: [
+        'assets/images/property_1.png',
+        'assets/images/banner_discover.png',
+      ],
       title: 'Weekend Community Market',
-      category: 'Open for all residents',
-      schedule: 'Sat, 09 Aug · 08:00–14:00',
-      location: 'Central Plaza',
-      meta: 'Open for all residents',
-      cta: 'View Event',
+      subtitle: 'Sat 09 Aug · Central Plaza',
     ),
     CategoryItem(
-      image: 'assets/images/banner_discover.png',
+      images: [
+        'assets/images/banner_discover.png',
+        'assets/images/property_3.png',
+      ],
       title: 'Movie Night at the Lawn',
-      category: 'Family Friendly',
-      schedule: 'Fri, 15 Aug · 19:00',
-      location: 'Green Park Area',
-      meta: 'Family Friendly',
-      cta: 'Register',
+      subtitle: 'Fri 15 Aug 19:00 · Green Park',
     ),
     CategoryItem(
-      image: 'assets/images/property_3.png',
+      images: [
+        'assets/images/property_3.png',
+        'assets/images/property_1.png',
+      ],
       title: 'Independence Day Celebration',
-      category: 'Resident Event',
-      schedule: 'Sun, 17 Aug · 07:00',
-      location: 'Main Community Area',
-      meta: 'Resident Event',
-      cta: 'See Schedule',
+      subtitle: 'Sun 17 Aug 07:00 · Main Area',
     ),
   ],
   'Nearby': [
     CategoryItem(
-      image: 'assets/images/property_2.png',
+      images: [
+        'assets/images/property_2.png',
+        'assets/images/banner_smart_living.png',
+      ],
       title: 'Ciputra Mall Sentul',
-      category: 'Shopping & Dining',
-      schedule: '8 min away',
-      location: 'Open until 22:00',
-      meta: 'Open now',
-      cta: 'Explore Place',
+      subtitle: '8 min · Open until 22:00',
     ),
     CategoryItem(
-      image: 'assets/images/property_1.png',
+      images: ['assets/images/property_1.png'],
       title: 'Sentul Medical Center',
-      category: 'Healthcare',
-      schedule: '6 min away',
-      location: 'Open 24 hours',
-      meta: 'Open now',
-      cta: 'View Details',
+      subtitle: '6 min · Open 24 hours',
     ),
     CategoryItem(
-      image: 'assets/images/banner_smart_living.png',
+      images: [
+        'assets/images/banner_smart_living.png',
+        'assets/images/property_2.png',
+      ],
       title: 'Daily Mart',
-      category: 'Convenience Store',
-      schedule: '3 min away',
-      location: 'Open until 23:00',
-      meta: 'Open now',
-      cta: 'Get Directions',
+      subtitle: '3 min · Open until 23:00',
     ),
   ],
   'Offers': [
     CategoryItem(
-      image: 'assets/images/banner_smart_living.png',
+      images: [
+        'assets/images/banner_smart_living.png',
+        'assets/images/banner_discover.png',
+      ],
       title: '20% Off Weekend Brunch',
-      category: 'The Garden Café',
-      schedule: 'For Ciputra residents',
-      location: 'Valid until 31 Aug',
-      meta: '20% OFF',
-      cta: 'Claim Offer',
+      subtitle: 'The Garden Café · until 31 Aug',
+      badge: '20% OFF',
+      featured: true,
     ),
     CategoryItem(
-      image: 'assets/images/property_2.png',
+      images: ['assets/images/property_2.png'],
       title: 'Free Parking for 2 Hours',
-      category: 'Ciputra Mall Sentul',
-      schedule: 'Minimum spend applies',
-      location: 'Valid today only',
-      meta: 'FREE',
-      cta: 'View Promo',
+      subtitle: 'Ciputra Mall · today only',
+      badge: 'Today only',
     ),
     CategoryItem(
-      image: 'assets/images/banner_discover.png',
+      images: [
+        'assets/images/banner_discover.png',
+        'assets/images/banner_smart_living.png',
+      ],
       title: 'Buy 1 Get 1 Coffee',
-      category: 'Kopi Corner',
-      schedule: 'Exclusive app offer',
-      location: 'Valid until Sunday',
-      meta: 'B1G1',
-      cta: 'Use Now',
+      subtitle: 'Kopi Corner · until Sunday',
+      badge: 'B1G1',
     ),
   ],
 };
 
-/// Airbnb-style responsive grid: 2 columns on phones (compact <600dp),
-/// 3 on tablets (medium), 4 on expanded — per Material 3 breakpoints.
+/// Category feed: featured items as full-width banners, the rest in a
+/// responsive grid (2 cols <600dp, 3 medium, 4 expanded — Material 3).
 class CategoryGrid extends StatelessWidget {
   const CategoryGrid({super.key, required this.items, required this.loading});
 
@@ -190,72 +175,183 @@ class CategoryGrid extends StatelessWidget {
         final w = constraints.maxWidth;
         final cols = w >= 840 ? 4 : (w >= 600 ? 3 : 2);
         const gap = 12.0;
-        final cardW = (w - (cols - 1) * gap) / cols;
-        final imageH = cardW * 0.95;
-        final extent = imageH + 158;
-        final count = loading ? cols * 2 : items.length;
+        final hasFeatured = items.any((i) => i.featured);
 
-        return GridView.builder(
-          shrinkWrap: true,
-          physics: const NeverScrollableScrollPhysics(),
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: cols,
-            crossAxisSpacing: gap,
-            mainAxisSpacing: 24,
-            mainAxisExtent: extent,
-          ),
-          itemCount: count,
-          itemBuilder: (context, i) => loading
-              ? _SkeletonCard(imageHeight: imageH)
-              : _ItemCard(item: items[i % items.length]),
+        if (loading) {
+          return Column(
+            children: [
+              if (hasFeatured) ...[
+                const _SkeletonBanner(),
+                const SizedBox(height: gap + 4),
+              ],
+              _chunkedRows(
+                List.generate(cols * 2, (_) => const _SkeletonCard()),
+                cols,
+                gap,
+              ),
+            ],
+          );
+        }
+
+        final featured = items.where((i) => i.featured).toList();
+        final rest = items.where((i) => !i.featured).toList();
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final item in featured) ...[
+              _FeaturedCard(item: item),
+              const SizedBox(height: gap + 4),
+            ],
+            _chunkedRows(
+              [for (final item in rest) _GalleryCard(item: item)],
+              cols,
+              gap,
+            ),
+          ],
         );
       },
     );
   }
+
+  Widget _chunkedRows(List<Widget> cells, int cols, double gap) {
+    final rows = <Widget>[];
+    for (var i = 0; i < cells.length; i += cols) {
+      final row = cells.sublist(i, (i + cols).clamp(0, cells.length));
+      rows.add(Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (var j = 0; j < cols; j++) ...[
+            if (j > 0) SizedBox(width: gap),
+            Expanded(
+              child: j < row.length ? row[j] : const SizedBox(),
+            ),
+          ],
+        ],
+      ));
+      if (i + cols < cells.length) rows.add(SizedBox(height: gap + 8));
+    }
+    return Column(children: rows);
+  }
 }
 
-class _ItemCard extends StatelessWidget {
-  const _ItemCard({required this.item});
+/// Square, in-card swipeable photo gallery — browse photos without opening
+/// the detail page, like Airbnb listing cards.
+class _GalleryCard extends StatefulWidget {
+  const _GalleryCard({required this.item});
 
   final CategoryItem item;
 
   @override
+  State<_GalleryCard> createState() => _GalleryCardState();
+}
+
+class _GalleryCardState extends State<_GalleryCard> {
+  final _controller = PageController();
+  int _page = 0;
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final item = widget.item;
+
     return GestureDetector(
       onTap: () => ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('${item.cta}: ${item.title} (prototype)'),
+          content: Text('${item.title} (prototype)'),
           behavior: SnackBarBehavior.floating,
         ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Expanded(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(14),
-                  child: RevealImage(item.image),
-                ),
-                Positioned(
-                  top: 10,
-                  right: 10,
-                  child: Container(
-                    width: 30,
-                    height: 30,
-                    decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.3),
-                      shape: BoxShape.circle,
+          AspectRatio(
+            aspectRatio: 1,
+            child: ClipRRect(
+              borderRadius: BorderRadius.circular(16),
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  PageView.builder(
+                    controller: _controller,
+                    itemCount: item.images.length,
+                    onPageChanged: (i) => setState(() => _page = i),
+                    itemBuilder: (_, i) => RevealImage(item.images[i]),
+                  ),
+                  if (item.badge != null)
+                    Positioned(
+                      top: 10,
+                      left: 10,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 10, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(999),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withValues(alpha: 0.12),
+                              blurRadius: 6,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        child: Text(item.badge!, style: AppText.caption1Em),
+                      ),
                     ),
-                    child: const Center(
-                      child: HeroIcon(HeroIcons.bookmark,
-                          size: 15, color: Colors.white),
+                  Positioned(
+                    top: 10,
+                    right: 10,
+                    child: Container(
+                      width: 28,
+                      height: 28,
+                      decoration: BoxDecoration(
+                        color: Colors.black.withValues(alpha: 0.3),
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Center(
+                        child: HeroIcon(HeroIcons.bookmark,
+                            size: 14, color: Colors.white),
+                      ),
                     ),
                   ),
-                ),
-              ],
+                  if (item.images.length > 1)
+                    Positioned(
+                      left: 0,
+                      right: 0,
+                      bottom: 8,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          for (var i = 0; i < item.images.length; i++)
+                            Container(
+                              margin:
+                                  const EdgeInsets.symmetric(horizontal: 2),
+                              width: 5,
+                              height: 5,
+                              decoration: BoxDecoration(
+                                color: Colors.white.withValues(
+                                    alpha: i == _page ? 1 : 0.45),
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color:
+                                        Colors.black.withValues(alpha: 0.25),
+                                    blurRadius: 2,
+                                  ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 8),
@@ -265,37 +361,12 @@ class _ItemCard extends StatelessWidget {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
-          const SizedBox(height: 1),
+          const SizedBox(height: 2),
           Text(
-            item.category,
-            style: AppText.caption1.copyWith(color: AppColors.gray),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 4),
-          Text(
-            '${item.schedule} · ${item.location}',
+            item.subtitle,
             style: AppText.footnote.copyWith(color: AppColors.gray),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-          ),
-          const SizedBox(height: 2),
-          Text(
-            item.meta,
-            style: AppText.caption1Em.copyWith(color: AppColors.teal),
-            maxLines: 1,
-          ),
-          const SizedBox(height: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: AppColors.teal.withValues(alpha: 0.08),
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Text(
-              item.cta,
-              style: AppText.footnoteEm.copyWith(color: AppColors.teal),
-            ),
           ),
         ],
       ),
@@ -303,18 +374,152 @@ class _ItemCard extends StatelessWidget {
   }
 }
 
-/// Pulsing skeleton card shown while the category "data" loads.
-class _SkeletonCard extends StatefulWidget {
-  const _SkeletonCard({required this.imageHeight});
+/// Full-width banner card slotted into the feed to break the grid rhythm.
+class _FeaturedCard extends StatelessWidget {
+  const _FeaturedCard({required this.item});
 
-  final double imageHeight;
+  final CategoryItem item;
 
   @override
-  State<_SkeletonCard> createState() => _SkeletonCardState();
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('${item.title} (prototype)'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16),
+        child: SizedBox(
+          height: 150,
+          width: double.infinity,
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              RevealImage(item.images.first),
+              DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.centerLeft,
+                    end: Alignment.centerRight,
+                    colors: [
+                      AppColors.deepTeal.withValues(alpha: 0.9),
+                      AppColors.deepTeal.withValues(alpha: 0.55),
+                      Colors.transparent,
+                    ],
+                    stops: const [0, 0.45, 0.85],
+                  ),
+                ),
+              ),
+              if (item.badge != null)
+                Positioned(
+                  top: 12,
+                  left: 12,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                        horizontal: 10, vertical: 5),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(item.badge!, style: AppText.caption1Em),
+                  ),
+                ),
+              Positioned(
+                left: 16,
+                right: 16,
+                bottom: 14,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      item.title,
+                      style: AppText.headline.copyWith(color: Colors.white),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      item.subtitle,
+                      style: AppText.footnote
+                          .copyWith(color: Colors.white.withValues(alpha: 0.85)),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
-class _SkeletonCardState extends State<_SkeletonCard>
-    with SingleTickerProviderStateMixin {
+class _SkeletonBanner extends StatelessWidget {
+  const _SkeletonBanner();
+
+  @override
+  Widget build(BuildContext context) {
+    return const _Pulse(
+      child: _Bone(height: 150, radius: 16),
+    );
+  }
+}
+
+class _SkeletonCard extends StatelessWidget {
+  const _SkeletonCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return _Pulse(
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: const [
+          AspectRatio(aspectRatio: 1, child: _Bone(radius: 16)),
+          SizedBox(height: 10),
+          _Bone(width: 130, height: 13),
+          SizedBox(height: 8),
+          _Bone(width: 90, height: 10),
+        ],
+      ),
+    );
+  }
+}
+
+class _Bone extends StatelessWidget {
+  const _Bone({this.width, this.height, this.radius = 6});
+
+  final double? width;
+  final double? height;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: width ?? double.infinity,
+      height: height,
+      decoration: BoxDecoration(
+        color: RevealImage.bone,
+        borderRadius: BorderRadius.circular(radius),
+      ),
+    );
+  }
+}
+
+/// Gentle opacity pulse for skeleton placeholders.
+class _Pulse extends StatefulWidget {
+  const _Pulse({required this.child});
+
+  final Widget child;
+
+  @override
+  State<_Pulse> createState() => _PulseState();
+}
+
+class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 700),
@@ -328,35 +533,11 @@ class _SkeletonCardState extends State<_SkeletonCard>
 
   @override
   Widget build(BuildContext context) {
-    const bone = Color(0xFFE8ECEB);
-
-    Widget bar(double width, double height, [double radius = 6]) => Container(
-          width: width,
-          height: height,
-          decoration: BoxDecoration(
-            color: bone,
-            borderRadius: BorderRadius.circular(radius),
-          ),
-        );
-
     return FadeTransition(
       opacity: Tween(begin: 1.0, end: 0.45).animate(
         CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Expanded(child: bar(double.infinity, widget.imageHeight, 14)),
-          const SizedBox(height: 10),
-          bar(140, 14),
-          const SizedBox(height: 8),
-          bar(90, 10),
-          const SizedBox(height: 10),
-          bar(170, 10),
-          const SizedBox(height: 12),
-          bar(96, 26, 999),
-        ],
-      ),
+      child: widget.child,
     );
   }
 }
