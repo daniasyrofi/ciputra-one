@@ -41,44 +41,73 @@ const units = [
   ),
 ];
 
-/// Pager of unit access cards, capped at a card-like width on wide screens.
+/// Pager of unit access cards. The card keeps a fixed, physical-card width;
+/// on wide screens the next card peeks in from the right instead of the
+/// card stretching. Height shrinks when the active bill strip is gone.
 class UnitCardsPager extends StatefulWidget {
   const UnitCardsPager({super.key});
 
-  /// hero 220 + bill strip 36
-  static const cardHeight = 256.0;
-  static const maxCardWidth = 420.0;
+  static const _maxCardWidth = 400.0;
+  static const _gap = 8.0;
 
   @override
   State<UnitCardsPager> createState() => _UnitCardsPagerState();
 }
 
 class _UnitCardsPagerState extends State<UnitCardsPager> {
-  final _controller = PageController();
+  PageController? _controller;
+  double _fraction = 0;
   int _page = 0;
 
   @override
   void dispose() {
-    _controller.dispose();
+    _controller?.dispose();
     super.dispose();
+  }
+
+  PageController _controllerFor(double fraction) {
+    if (_controller == null || _fraction != fraction) {
+      _controller?.dispose();
+      _controller = PageController(
+        viewportFraction: fraction,
+        initialPage: _page,
+      );
+      _fraction = fraction;
+    }
+    return _controller!;
   }
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: UnitCardsPager.maxCardWidth),
-        child: Column(
+    final state = AppScope.of(context);
+    final showsBill =
+        units.any((u) => u.hasBill) && !state.billPaid;
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final w = constraints.maxWidth;
+        final cardW =
+            (w * 0.92).clamp(0.0, UnitCardsPager._maxCardWidth).toDouble();
+        final fraction =
+            ((cardW + UnitCardsPager._gap) / w).clamp(0.3, 1.0).toDouble();
+
+        return Column(
           children: [
-            SizedBox(
-              height: UnitCardsPager.cardHeight,
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 250),
+              curve: Curves.easeOut,
+              height: showsBill ? 256 : 220,
               child: PageView.builder(
-                controller: _controller,
+                controller: _controllerFor(fraction),
+                padEnds: false,
                 itemCount: units.length,
                 onPageChanged: (i) => setState(() => _page = i),
                 itemBuilder: (_, i) => Padding(
-                  padding: EdgeInsets.only(right: i < units.length - 1 ? 8 : 0),
-                  child: HeroUnitCard(unit: units[i]),
+                  padding: const EdgeInsets.only(right: UnitCardsPager._gap),
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: HeroUnitCard(unit: units[i]),
+                  ),
                 ),
               ),
             ),
@@ -105,8 +134,8 @@ class _UnitCardsPagerState extends State<UnitCardsPager> {
                 ),
               ),
           ],
-        ),
-      ),
+        );
+      },
     );
   }
 }
@@ -201,24 +230,29 @@ class HeroUnitCard extends StatelessWidget {
                           ],
                         ),
                       ),
-                      const Spacer(),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              unit.title,
-                              style:
-                                  AppText.title2.copyWith(color: Colors.white),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: Align(
+                            alignment: Alignment.centerLeft,
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  unit.title,
+                                  style: AppText.title2
+                                      .copyWith(color: Colors.white),
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  unit.subtitle,
+                                  style: AppText.footnote
+                                      .copyWith(color: Colors.white),
+                                ),
+                              ],
                             ),
-                            const SizedBox(height: 4),
-                            Text(
-                              unit.subtitle,
-                              style: AppText.footnote
-                                  .copyWith(color: Colors.white),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
                       Padding(

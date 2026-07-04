@@ -1,42 +1,14 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
 
 import '../app_state.dart';
 import '../theme.dart';
+import '../widgets/category_grid.dart';
 import '../widgets/hero_unit_card.dart';
 import '../widgets/promo_carousel.dart';
-import '../widgets/property_card.dart';
 
-const _properties = [
-  Property(
-    id: 'rhine',
-    name: 'Cluster Rhine',
-    rating: 4.8,
-    reviews: 12,
-    price: 'IDR 1.2 million',
-    beds: 3,
-    baths: 2,
-    images: [
-      'assets/images/property_1.png',
-      'assets/images/property_2.png',
-      'assets/images/property_3.png',
-    ],
-  ),
-  Property(
-    id: 'seine',
-    name: 'Cluster Seine',
-    rating: 4.6,
-    reviews: 9,
-    price: 'IDR 1.4 million',
-    beds: 4,
-    baths: 3,
-    images: [
-      'assets/images/property_2.png',
-      'assets/images/property_3.png',
-      'assets/images/property_1.png',
-    ],
-  ),
-];
 
 const _chips = [
   (HeroIcons.sparkles, 'Activity'),
@@ -64,24 +36,48 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _chip = 0;
+  bool _loading = false;
+  Timer? _loadTimer;
+
+  @override
+  void dispose() {
+    _loadTimer?.cancel();
+    super.dispose();
+  }
+
+  void _selectChip(int i) {
+    if (i == _chip) return;
+    setState(() {
+      _chip = i;
+      _loading = true;
+    });
+    _loadTimer?.cancel();
+    _loadTimer = Timer(const Duration(milliseconds: 650), () {
+      if (mounted) setState(() => _loading = false);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    // Material 3 window size classes: compact <600dp keeps the 20px frame
+    // gutter; medium/expanded (tablets) widen it.
+    final gutter = MediaQuery.sizeOf(context).width >= 600 ? 32.0 : 20.0;
+
     return SafeArea(
       bottom: false,
       child: ListView(
         padding: EdgeInsets.only(bottom: widget.bottomPadding + 24),
         children: [
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-            child: _HomeHeader(),
-          ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-            child: UnitCardsPager(),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 6),
+            child: const _HomeHeader(),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+            padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 6),
+            child: const UnitCardsPager(),
+          ),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 6),
             child: Row(
               children: [
                 for (final (i, action) in _quickActions.indexed) ...[
@@ -97,9 +93,9 @@ class _HomeScreenState extends State<HomeScreen> {
               ],
             ),
           ),
-          const Padding(
-            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-            child: PromoCarousel(),
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 6),
+            child: const PromoCarousel(),
           ),
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 6),
@@ -107,13 +103,13 @@ class _HomeScreenState extends State<HomeScreen> {
               height: 34,
               child: ListView.separated(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                padding: EdgeInsets.symmetric(horizontal: gutter),
                 itemCount: _chips.length,
                 separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (_, i) {
                   final active = i == _chip;
                   return GestureDetector(
-                    onTap: () => setState(() => _chip = i),
+                    onTap: () => _selectChip(i),
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
                       padding: const EdgeInsets.fromLTRB(12, 0, 16, 0),
@@ -157,18 +153,13 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
           ),
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: SizedBox(
-              height: 353,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 20),
-                itemCount: _properties.length,
-                separatorBuilder: (_, _) => const SizedBox(width: 10),
-                itemBuilder: (_, i) => PropertyCard(
-                  property: _properties[i],
-                  width: MediaQuery.sizeOf(context).width - 43,
-                ),
+            padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 10),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 300),
+              child: CategoryGrid(
+                key: ValueKey('${_chips[_chip].$2}-$_loading'),
+                items: categoryItems[_chips[_chip].$2]!,
+                loading: _loading,
               ),
             ),
           ),
