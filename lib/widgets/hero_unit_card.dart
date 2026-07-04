@@ -106,6 +106,7 @@ class _UnitCardsPagerState extends State<UnitCardsPager> {
                 itemCount: units.length,
                 onPageChanged: (i) {
                   setState(() => _page = i);
+                  AppScope.of(context).setActiveUnit(i);
                   widget.onUnitChanged?.call(i);
                 },
                 itemBuilder: (_, i) => Padding(

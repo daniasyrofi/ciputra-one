@@ -5,7 +5,14 @@ class AppState extends ChangeNotifier {
   bool billPaid = false;
   bool notificationsRead = false;
   String location = 'Ciputra Sentul';
+  int activeUnit = 0;
   final Set<String> saved = {};
+
+  void setActiveUnit(int i) {
+    if (activeUnit == i) return;
+    activeUnit = i;
+    notifyListeners();
+  }
 
   int get unreadCount => notificationsRead ? 0 : 2;
 

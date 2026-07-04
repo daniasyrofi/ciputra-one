@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
 
+import '../app_state.dart';
 import '../theme.dart';
 import 'reveal_image.dart';
 
@@ -259,6 +260,8 @@ class _GalleryCardState extends State<_GalleryCard> {
   @override
   Widget build(BuildContext context) {
     final item = widget.item;
+    final state = AppScope.of(context);
+    final saved = state.saved.contains(item.title);
 
     return GestureDetector(
       onTap: () => ScaffoldMessenger.of(context).showSnackBar(
@@ -305,18 +308,34 @@ class _GalleryCardState extends State<_GalleryCard> {
                       ),
                     ),
                   Positioned(
-                    top: 10,
-                    right: 10,
-                    child: Container(
-                      width: 28,
-                      height: 28,
-                      decoration: BoxDecoration(
-                        color: Colors.black.withValues(alpha: 0.3),
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Center(
-                        child: HeroIcon(HeroIcons.bookmark,
-                            size: 14, color: Colors.white),
+                    top: 2,
+                    right: 2,
+                    child: GestureDetector(
+                      onTap: () => state.toggleSaved(item.title),
+                      behavior: HitTestBehavior.opaque,
+                      child: Padding(
+                        padding: const EdgeInsets.all(8),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 180),
+                          width: 28,
+                          height: 28,
+                          decoration: BoxDecoration(
+                            color: saved
+                                ? Colors.white
+                                : Colors.black.withValues(alpha: 0.3),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Center(
+                            child: HeroIcon(
+                              HeroIcons.bookmark,
+                              style: saved
+                                  ? HeroIconStyle.solid
+                                  : HeroIconStyle.outline,
+                              size: 14,
+                              color: saved ? AppColors.teal : Colors.white,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
                   ),

@@ -8,6 +8,7 @@ import '../theme.dart';
 import '../widgets/category_grid.dart';
 import '../widgets/hero_unit_card.dart';
 import '../widgets/promo_carousel.dart';
+import '../widgets/reveal_image.dart';
 
 
 const _chips = [
@@ -81,7 +82,7 @@ class _HomeScreenState extends State<HomeScreen> {
         children: [
           Padding(
             padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 6),
-            child: const _HomeHeader(),
+            child: _HomeHeader(onLocationChanged: _refreshForUnit),
           ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 6),
@@ -181,7 +182,9 @@ class _HomeScreenState extends State<HomeScreen> {
 }
 
 class _HomeHeader extends StatelessWidget {
-  const _HomeHeader();
+  const _HomeHeader({required this.onLocationChanged});
+
+  final VoidCallback onLocationChanged;
 
   @override
   Widget build(BuildContext context) {
@@ -208,7 +211,8 @@ class _HomeHeader extends StatelessWidget {
         ),
         Expanded(
           child: GestureDetector(
-            onTap: () => _showLocationSheet(context),
+            onTap: () =>
+                _showLocationSheet(context, onChanged: onLocationChanged),
             behavior: HitTestBehavior.opaque,
             child: Column(
               children: [
@@ -320,7 +324,8 @@ class _QuickAction extends StatelessWidget {
   }
 }
 
-void _showLocationSheet(BuildContext context) {
+void _showLocationSheet(BuildContext context,
+    {required VoidCallback onChanged}) {
   final state = AppScope.of(context);
   const locations = ['Ciputra Sentul', 'CitraGrand Cibubur', 'CitraLand Surabaya'];
 
@@ -343,8 +348,10 @@ void _showLocationSheet(BuildContext context) {
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 onTap: () {
+                  final changed = loc != state.location;
                   state.setLocation(loc);
                   Navigator.pop(sheetContext);
+                  if (changed) onChanged();
                 },
                 leading: const HeroIcon(HeroIcons.mapPin,
                     size: 22, color: AppColors.teal),
@@ -380,15 +387,30 @@ void _showNotificationsSheet(BuildContext context) {
           children: [
             Text('Notifications', style: AppText.title3Em),
             const SizedBox(height: 8),
-            const ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: CircleAvatar(
-                backgroundColor: AppColors.heroSurface,
-                child: HeroIcon(HeroIcons.documentText, size: 20, color: AppColors.teal),
+            if (state.billPaid)
+              const ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: CircleAvatar(
+                  backgroundColor: AppColors.greenSoft,
+                  child: HeroIcon(HeroIcons.checkCircle,
+                      style: HeroIconStyle.solid,
+                      size: 20,
+                      color: AppColors.green),
+                ),
+                title: Text('Payment received'),
+                subtitle: Text('IPL Maintenance July is settled. Thank you!'),
+              )
+            else
+              const ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: CircleAvatar(
+                  backgroundColor: AppColors.heroSurface,
+                  child: HeroIcon(HeroIcons.documentText,
+                      size: 20, color: AppColors.teal),
+                ),
+                title: Text('IPL bill is due soon'),
+                subtitle: Text('Pay before 10 Jul to avoid late fees.'),
               ),
-              title: Text('IPL bill is due soon'),
-              subtitle: Text('Pay before 10 Jul to avoid late fees.'),
-            ),
             const ListTile(
               contentPadding: EdgeInsets.zero,
               leading: CircleAvatar(
@@ -440,13 +462,14 @@ void _showQuickActionSheet(BuildContext context, String label) {
 }
 
 void _showProfileSheet(BuildContext context) {
+  final state = AppScope.of(context);
   showModalBottomSheet(
     context: context,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
     ),
     backgroundColor: Colors.white,
-    builder: (_) => SafeArea(
+    builder: (sheetContext) => SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
         child: Column(
@@ -470,9 +493,112 @@ void _showProfileSheet(BuildContext context) {
               'Unit Owner • Citra Garden Puri London AD/23',
               style: AppText.footnote.copyWith(color: AppColors.gray),
             ),
+            const SizedBox(height: 16),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const HeroIcon(HeroIcons.bookmark,
+                  size: 22, color: AppColors.teal),
+              title: Text('Saved items', style: AppText.body),
+              trailing: Text(
+                '${state.saved.length}',
+                style: AppText.footnoteEm.copyWith(color: AppColors.gray),
+              ),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _showSavedSheet(context);
+              },
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const HeroIcon(HeroIcons.cog6Tooth,
+                  size: 22, color: AppColors.teal),
+              title: Text('Settings', style: AppText.body),
+              onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('Settings (prototype)'),
+                  behavior: SnackBarBehavior.floating,
+                ),
+              ),
+            ),
           ],
         ),
       ),
+    ),
+  );
+}
+
+void _showSavedSheet(BuildContext context) {
+  final state = AppScope.of(context);
+
+  showModalBottomSheet(
+    context: context,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    backgroundColor: Colors.white,
+    builder: (_) => ListenableBuilder(
+      listenable: state,
+      builder: (context, _) {
+        final savedItems = [
+          for (final list in categoryItems.values)
+            for (final item in list)
+              if (state.saved.contains(item.title)) item,
+        ];
+        return SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+            child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Saved items', style: AppText.title3Em),
+            const SizedBox(height: 8),
+            if (savedItems.isEmpty)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 24),
+                child: Center(
+                  child: Text(
+                    'Nothing saved yet — tap the bookmark on any card.',
+                    style: AppText.footnote.copyWith(color: AppColors.gray),
+                  ),
+                ),
+              )
+            else
+              for (final item in savedItems)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: SizedBox(
+                      width: 48,
+                      height: 48,
+                      child: RevealImage(item.images.first),
+                    ),
+                  ),
+                  title: Text(item.title,
+                      style: AppText.footnoteEm,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis),
+                  subtitle: Text(item.subtitle,
+                      style: AppText.footnote.copyWith(color: AppColors.gray),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis),
+                  trailing: GestureDetector(
+                    onTap: () => state.toggleSaved(item.title),
+                    child: const Padding(
+                      padding: EdgeInsets.all(8),
+                      child: HeroIcon(HeroIcons.bookmark,
+                          style: HeroIconStyle.solid,
+                          size: 20,
+                          color: AppColors.teal),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
     ),
   );
 }

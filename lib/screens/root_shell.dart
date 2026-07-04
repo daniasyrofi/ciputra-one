@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
 
+import '../app_state.dart';
 import '../theme.dart';
 import '../widgets/access_sheet.dart';
+import '../widgets/hero_unit_card.dart';
 import 'bills_screen.dart';
 import 'explore_screen.dart';
 import 'home_screen.dart';
@@ -55,7 +57,10 @@ class RootShellState extends State<RootShell> {
               current: _tab,
               navHeight: navHeight,
               onSelect: goToTab,
-              onAccess: () => showAccessSheet(context),
+              onAccess: () => showAccessSheet(
+                context,
+                units[AppScope.of(context).activeUnit],
+              ),
             ),
           ),
         ],
