@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
+import '../widgets/coming_soon_sheet.dart';
 
 class InboxScreen extends StatelessWidget {
   const InboxScreen({super.key, required this.bottomPadding});
@@ -45,12 +46,7 @@ class InboxScreen extends StatelessWidget {
                 time,
                 style: AppText.caption1.copyWith(color: AppColors.gray),
               ),
-              onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(
-                  content: Text('Opening chat with $sender (prototype)'),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              ),
+              onTap: () => showComingSoonSheet(context, 'Messages'),
             ),
         ],
       ),

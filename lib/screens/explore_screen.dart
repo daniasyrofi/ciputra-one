@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../theme.dart';
+import '../widgets/coming_soon_sheet.dart';
 
 class ExploreScreen extends StatelessWidget {
   const ExploreScreen({super.key, required this.bottomPadding});
@@ -34,7 +35,9 @@ class ExploreScreen extends StatelessWidget {
             childAspectRatio: 0.9,
             children: [
               for (final (image, name) in spots)
-                ClipRRect(
+                GestureDetector(
+                  onTap: () => showComingSoonSheet(context, name),
+                  child: ClipRRect(
                   borderRadius: BorderRadius.circular(12),
                   child: Stack(
                     fit: StackFit.expand,
@@ -64,6 +67,7 @@ class ExploreScreen extends StatelessWidget {
                         ),
                       ),
                     ],
+                  ),
                   ),
                 ),
             ],

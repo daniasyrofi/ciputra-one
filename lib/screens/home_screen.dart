@@ -6,6 +6,7 @@ import 'package:heroicons/heroicons.dart';
 import '../app_state.dart';
 import '../theme.dart';
 import '../widgets/category_grid.dart';
+import '../widgets/coming_soon_sheet.dart';
 import '../widgets/hero_unit_card.dart';
 import '../widgets/promo_carousel.dart';
 import '../widgets/reveal_image.dart';
@@ -195,6 +196,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 key: ValueKey('$location-${_chips[_chip].$2}-$_loading'),
                 items: locationCategoryItems[location]![_chips[_chip].$2]!,
                 loading: _loading,
+                // Facilities lead to booking; every other category item is
+                // not built out yet, so it shows the universal coming-soon sheet.
                 onItemTap: _chips[_chip].$2 == 'Facilities'
                     ? (item) => openBookingFlow(
                           context,
@@ -202,7 +205,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           image: item.images.first,
                           subtitle: item.subtitle,
                         )
-                    : null,
+                    : (item) => showComingSoonSheet(context, item.title),
               ),
             ),
           ),
@@ -477,7 +480,7 @@ void _handleQuickAction(BuildContext context, String label) {
     case 'My Unit':
       _showMyUnitSheet(context);
     default:
-      _showQuickActionSheet(context, label);
+      showComingSoonSheet(context, label);
   }
 }
 
@@ -525,40 +528,6 @@ void _showMyUnitSheet(BuildContext context) {
                 Navigator.of(context).push(
                     MaterialPageRoute(builder: (_) => const MyReportsScreen()));
               },
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-void _showQuickActionSheet(BuildContext context, String label) {
-  showModalBottomSheet(
-    context: context,
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-    ),
-    backgroundColor: Colors.white,
-    builder: (_) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Image.asset(
-              label == 'My Unit'
-                  ? 'assets/images/icon_my_unit.png'
-                  : 'assets/images/icon_basket.png',
-              width: 64,
-              height: 64,
-            ),
-            const SizedBox(height: 12),
-            Text(label, style: AppText.title3Em),
-            const SizedBox(height: 4),
-            Text(
-              'This flow is coming next in the prototype.',
-              style: AppText.footnote.copyWith(color: AppColors.gray),
             ),
           ],
         ),
@@ -620,12 +589,10 @@ void _showProfileSheet(BuildContext context) {
               leading: const HeroIcon(HeroIcons.cog6Tooth,
                   size: 22, color: AppColors.teal),
               title: Text('Settings', style: AppText.body),
-              onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text('Settings (prototype)'),
-                  behavior: SnackBarBehavior.floating,
-                ),
-              ),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                showComingSoonSheet(context, 'Settings');
+              },
             ),
           ],
         ),
