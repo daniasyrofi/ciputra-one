@@ -4,10 +4,11 @@ import 'package:flutter/widgets.dart';
 class AppState extends ChangeNotifier {
   bool billPaid = false;
   bool notificationsRead = false;
-  String location = 'Citra Sentul Raya';
   int activeUnit = 0;
   final Set<String> saved = {};
 
+  /// The active unit is the single source of truth for "location" — no
+  /// separate field to drift out of sync with the unit card the user is on.
   void setActiveUnit(int i) {
     if (activeUnit == i) return;
     activeUnit = i;
@@ -23,11 +24,6 @@ class AppState extends ChangeNotifier {
 
   void readNotifications() {
     notificationsRead = true;
-    notifyListeners();
-  }
-
-  void setLocation(String value) {
-    location = value;
     notifyListeners();
   }
 

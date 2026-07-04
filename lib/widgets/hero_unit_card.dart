@@ -9,6 +9,10 @@ import 'reveal_image.dart';
 
 /// A unit the resident can access. The card behaves like a physical access
 /// card: fixed proportions, swipeable when the user has more than one unit.
+///
+/// [location] ties the unit to one of the three townships in the location
+/// switcher — it is the single source of truth linking "which card you're
+/// on" to "which township's feed you see", so the two can never disagree.
 class UnitInfo {
   const UnitInfo({
     required this.id,
@@ -17,8 +21,10 @@ class UnitInfo {
     required this.badge,
     required this.hasBill,
     required this.houseImage,
+    required this.location,
     this.logoAsset,
     this.logoText,
+    this.logoOnChip = false,
   });
 
   final String id;
@@ -26,6 +32,7 @@ class UnitInfo {
   final String subtitle;
   final String badge;
   final bool hasBill;
+  final String location;
 
   /// Building render blended into the card's right side.
   final String houseImage;
@@ -33,8 +40,16 @@ class UnitInfo {
   /// Brand mark: an image when available, else a text wordmark.
   final String? logoAsset;
   final String? logoText;
+
+  /// Wrap the logo in a white chip — for full-color marks that would lose
+  /// contrast painted directly on the teal hero.
+  final bool logoOnChip;
+
+  String get shortTitle => title.replaceAll('\n', ' ');
 }
 
+/// Real Ciputra townships, researched Jul 2026. Each maps 1:1 to a location
+/// in the header's "Choose Location" sheet.
 const units = [
   UnitInfo(
     id: 'park-avenue',
@@ -43,26 +58,47 @@ const units = [
     badge: 'UNIT OWNER',
     hasBill: true,
     houseImage: 'assets/images/hero_house.png',
+    location: 'Citra Sentul Raya',
     logoAsset: 'assets/images/logo_citra_sentul.png',
   ),
   UnitInfo(
-    id: 'citra-towers',
-    title: 'Citra Towers\nKemayoran',
-    subtitle: 'North Tower • 18/F',
+    id: 'achillea',
+    title: 'Cluster\nAchillea',
+    subtitle: 'CitraGrand Cibubur CBD • L9/12',
     badge: 'TENANT',
     hasBill: false,
-    houseImage: 'assets/images/citra_towers.jpg',
-    logoText: 'CITRA TOWERS',
+    houseImage: 'assets/images/cbd_house_achillea.jpg',
+    location: 'CitraGrand Cibubur CBD',
+    logoAsset: 'assets/images/logo_cbd.png',
+  ),
+  UnitInfo(
+    id: 'canna',
+    title: 'Tipe Canna\nBukit Golf',
+    subtitle: 'CitraLand Surabaya • B7/09',
+    badge: 'UNIT OWNER',
+    hasBill: false,
+    houseImage: 'assets/images/sby_house_canna.jpg',
+    location: 'CitraLand Surabaya',
+    logoAsset: 'assets/images/logo_citraland_sby.png',
+    logoOnChip: true,
   ),
 ];
+
+int unitIndexForLocation(String location) =>
+    units.indexWhere((u) => u.location == location).clamp(0, units.length - 1);
 
 /// Pager of unit access cards. The card keeps a fixed, physical-card width;
 /// on wide screens the next card peeks in from the right instead of the
 /// card stretching. The bill strip belongs to the *active* unit: it slides
 /// away when swiping to a unit without bills and back in when returning.
+///
+/// Fully controlled by [activeUnit] (owned by [AppState]) so that swiping
+/// the pager and picking a location from the header sheet stay in sync
+/// however the change originates.
 class UnitCardsPager extends StatefulWidget {
-  const UnitCardsPager({super.key, this.onUnitChanged});
+  const UnitCardsPager({super.key, required this.activeUnit, this.onUnitChanged});
 
+  final int activeUnit;
   final ValueChanged<int>? onUnitChanged;
 
   static const _maxCardWidth = 400.0;
@@ -75,7 +111,24 @@ class UnitCardsPager extends StatefulWidget {
 class _UnitCardsPagerState extends State<UnitCardsPager> {
   PageController? _controller;
   double _fraction = 0;
-  int _page = 0;
+  late int _page = widget.activeUnit;
+
+  @override
+  void didUpdateWidget(UnitCardsPager oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.activeUnit != _page) {
+      _page = widget.activeUnit;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted && _controller != null && _controller!.hasClients) {
+          _controller!.animateToPage(
+            widget.activeUnit,
+            duration: const Duration(milliseconds: 320),
+            curve: Curves.easeOutCubic,
+          );
+        }
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -120,7 +173,7 @@ class _UnitCardsPagerState extends State<UnitCardsPager> {
                 itemCount: units.length,
                 onPageChanged: (i) {
                   setState(() => _page = i);
-                  AppScope.of(context).setActiveUnit(i);
+                  state.setActiveUnit(i);
                   widget.onUnitChanged?.call(i);
                 },
                 itemBuilder: (_, i) => Padding(
@@ -208,127 +261,148 @@ class HeroUnitCard extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             const RevealImage('assets/images/hero_bg.png'),
-                  Positioned(
-                    right: 0,
-                    bottom: -5,
-                    child: ShaderMask(
-                      shaderCallback: (rect) => const RadialGradient(
-                        center: Alignment(0.55, 0.9),
-                        radius: 1.0,
-                        colors: [
-                          Colors.white,
-                          Colors.white54,
-                          Colors.transparent,
-                        ],
-                        stops: [0, 0.55, 0.95],
-                      ).createShader(rect),
-                      blendMode: BlendMode.dstIn,
-                      child: Image.asset(
-                        unit.houseImage,
-                        height: 161,
-                        fit: BoxFit.contain,
-                      ),
-                    ),
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            Positioned(
+              right: 0,
+              bottom: -5,
+              child: ShaderMask(
+                shaderCallback: (rect) => const RadialGradient(
+                  center: Alignment(0.55, 0.9),
+                  radius: 1.0,
+                  colors: [
+                    Colors.white,
+                    Colors.white54,
+                    Colors.transparent,
+                  ],
+                  stops: [0, 0.55, 0.95],
+                ).createShader(rect),
+                blendMode: BlendMode.dstIn,
+                child: Image.asset(
+                  unit.houseImage,
+                  height: 161,
+                  fit: BoxFit.contain,
+                ),
+              ),
+            ),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Padding(
+                      _UnitLogo(unit: unit),
+                      Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 20, vertical: 10),
+                            horizontal: 8, vertical: 5),
+                        decoration: BoxDecoration(
+                          color: AppColors.teal,
+                          borderRadius: BorderRadius.circular(999),
+                        ),
                         child: Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
                           children: [
-                            if (unit.logoAsset != null)
-                              Image.asset(unit.logoAsset!, height: 20)
-                            else
-                              Text(
-                                unit.logoText ?? '',
-                                style: AppText.caption1Em.copyWith(
-                                  color: Colors.white,
-                                  letterSpacing: 2.4,
-                                ),
-                              ),
-                            Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 5),
-                              decoration: BoxDecoration(
-                                color: AppColors.teal,
-                                borderRadius: BorderRadius.circular(999),
-                              ),
-                              child: Row(
-                                children: [
-                                  Text(
-                                    unit.badge,
-                                    style: AppText.caption2Em.copyWith(
-                                      fontSize: 8,
-                                      height: 1,
-                                      color: Colors.white,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 2),
-                                  const HeroIcon(HeroIcons.shieldCheck,
-                                      size: 10, color: Colors.white),
-                                ],
+                            Text(
+                              unit.badge,
+                              style: AppText.caption2Em.copyWith(
+                                fontSize: 8,
+                                height: 1,
+                                color: Colors.white,
                               ),
                             ),
+                            const SizedBox(width: 2),
+                            const HeroIcon(HeroIcons.shieldCheck,
+                                size: 10, color: Colors.white),
                           ],
-                        ),
-                      ),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: Column(
-                              mainAxisSize: MainAxisSize.min,
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  unit.title,
-                                  style: AppText.title2
-                                      .copyWith(color: Colors.white),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  unit.subtitle,
-                                  style: AppText.footnote
-                                      .copyWith(color: Colors.white),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
-                        child: SizedBox(
-                          width: double.infinity,
-                          height: 44,
-                          child: FilledButton.icon(
-                            onPressed: () => showAccessSheet(context, unit),
-                            style: FilledButton.styleFrom(
-                              backgroundColor: AppColors.ink,
-                              shape: const StadiumBorder(),
-                            ),
-                            icon: const HeroIcon(HeroIcons.qrCode,
-                                style: HeroIconStyle.solid,
-                                size: 20,
-                                color: Colors.white),
-                            label: Text(
-                              'Tap to Access',
-                              style: AppText.caption1Em
-                                  .copyWith(color: Colors.white),
-                            ),
-                          ),
                         ),
                       ),
                     ],
                   ),
-                ],
-              ),
+                ),
+                Expanded(
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            unit.title,
+                            style: AppText.title2.copyWith(color: Colors.white),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            unit.subtitle,
+                            style:
+                                AppText.footnote.copyWith(color: Colors.white),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
+                  child: SizedBox(
+                    width: double.infinity,
+                    height: 44,
+                    child: FilledButton.icon(
+                      onPressed: () => showAccessSheet(context, unit),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: AppColors.ink,
+                        shape: const StadiumBorder(),
+                      ),
+                      icon: const HeroIcon(HeroIcons.qrCode,
+                          style: HeroIconStyle.solid,
+                          size: 20,
+                          color: Colors.white),
+                      label: Text(
+                        'Tap to Access',
+                        style: AppText.caption1Em.copyWith(color: Colors.white),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
-          );
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _UnitLogo extends StatelessWidget {
+  const _UnitLogo({required this.unit});
+
+  final UnitInfo unit;
+
+  @override
+  Widget build(BuildContext context) {
+    if (unit.logoAsset == null) {
+      return Text(
+        unit.logoText ?? '',
+        style: AppText.caption1Em.copyWith(
+          color: Colors.white,
+          letterSpacing: 2.4,
+        ),
+      );
+    }
+
+    final image = Image.asset(unit.logoAsset!, height: unit.logoOnChip ? 22 : 20);
+
+    if (!unit.logoOnChip) return image;
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: image,
+    );
   }
 }
 

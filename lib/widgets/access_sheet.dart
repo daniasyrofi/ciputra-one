@@ -81,7 +81,7 @@ class _AccessSheetState extends State<AccessSheet> {
           Text('Access QR', style: AppText.title3Em.copyWith(color: Colors.white)),
           const SizedBox(height: 4),
           Text(
-            '${widget.unit.title.replaceAll('\n', ' ')} • ${widget.unit.subtitle}',
+            '${widget.unit.shortTitle} • ${widget.unit.subtitle}',
             style: AppText.footnote.copyWith(
               color: Colors.white.withValues(alpha: 0.7),
             ),

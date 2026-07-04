@@ -74,6 +74,8 @@ class _HomeScreenState extends State<HomeScreen> {
     // Material 3 window size classes: compact <600dp keeps the 20px frame
     // gutter; medium/expanded (tablets) widen it.
     final gutter = MediaQuery.sizeOf(context).width >= 600 ? 32.0 : 20.0;
+    final activeUnit = AppScope.of(context).activeUnit;
+    final location = units[activeUnit].location;
 
     return SafeArea(
       bottom: false,
@@ -86,7 +88,10 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 6),
-            child: UnitCardsPager(onUnitChanged: (_) => _refreshForUnit()),
+            child: UnitCardsPager(
+              activeUnit: activeUnit,
+              onUnitChanged: (_) => _refreshForUnit(),
+            ),
           ),
           Padding(
             padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 6),
@@ -169,10 +174,8 @@ class _HomeScreenState extends State<HomeScreen> {
             child: AnimatedSwitcher(
               duration: const Duration(milliseconds: 300),
               child: CategoryGrid(
-                key: ValueKey(
-                    '${AppScope.of(context).location}-${_chips[_chip].$2}-$_loading'),
-                items: locationCategoryItems[AppScope.of(context).location]![
-                    _chips[_chip].$2]!,
+                key: ValueKey('$location-${_chips[_chip].$2}-$_loading'),
+                items: locationCategoryItems[location]![_chips[_chip].$2]!,
                 loading: _loading,
               ),
             ),
@@ -191,6 +194,7 @@ class _HomeHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
+    final location = units[state.activeUnit].location;
 
     return Row(
       children: [
@@ -225,7 +229,7 @@ class _HomeHeader extends StatelessWidget {
                     const HeroIcon(HeroIcons.mapPin,
                         size: 20, color: AppColors.ink),
                     const SizedBox(width: 4),
-                    Text(state.location, style: AppText.headline),
+                    Text(location, style: AppText.headline),
                     const SizedBox(width: 4),
                     const HeroIcon(HeroIcons.chevronDown,
                         style: HeroIconStyle.solid,
@@ -329,11 +333,7 @@ class _QuickAction extends StatelessWidget {
 void _showLocationSheet(BuildContext context,
     {required VoidCallback onChanged}) {
   final state = AppScope.of(context);
-  const locations = [
-    'Citra Sentul Raya',
-    'CitraGrand Cibubur CBD',
-    'CitraLand Surabaya',
-  ];
+  final currentLocation = units[state.activeUnit].location;
 
   showModalBottomSheet(
     context: context,
@@ -349,20 +349,27 @@ void _showLocationSheet(BuildContext context,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text('Choose Location', style: AppText.title3Em),
+            const SizedBox(height: 4),
+            Text(
+              'Each location is one of your units.',
+              style: AppText.footnote.copyWith(color: AppColors.gray),
+            ),
             const SizedBox(height: 8),
-            for (final loc in locations)
+            for (final unit in units)
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 onTap: () {
-                  final changed = loc != state.location;
-                  state.setLocation(loc);
+                  final changed = unit.location != currentLocation;
+                  state.setActiveUnit(units.indexOf(unit));
                   Navigator.pop(sheetContext);
                   if (changed) onChanged();
                 },
                 leading: const HeroIcon(HeroIcons.mapPin,
                     size: 22, color: AppColors.teal),
-                title: Text(loc, style: AppText.body),
-                trailing: loc == state.location
+                title: Text(unit.location, style: AppText.body),
+                subtitle: Text(unit.shortTitle,
+                    style: AppText.footnote.copyWith(color: AppColors.gray)),
+                trailing: unit.location == currentLocation
                     ? const HeroIcon(HeroIcons.checkCircle,
                         style: HeroIconStyle.solid, color: AppColors.teal)
                     : null,
@@ -469,6 +476,7 @@ void _showQuickActionSheet(BuildContext context, String label) {
 
 void _showProfileSheet(BuildContext context) {
   final state = AppScope.of(context);
+  final unit = units[state.activeUnit];
   showModalBottomSheet(
     context: context,
     shape: const RoundedRectangleBorder(
@@ -496,7 +504,7 @@ void _showProfileSheet(BuildContext context) {
             Text('Dani Asyrofi', style: AppText.title3Em),
             const SizedBox(height: 4),
             Text(
-              'Unit Owner • New Park Avenue AD/23',
+              '${_titleCase(unit.badge)} • ${unit.shortTitle}',
               style: AppText.footnote.copyWith(color: AppColors.gray),
             ),
             const SizedBox(height: 16),
@@ -532,6 +540,11 @@ void _showProfileSheet(BuildContext context) {
     ),
   );
 }
+
+String _titleCase(String s) => s
+    .split(' ')
+    .map((w) => w.isEmpty ? w : '${w[0]}${w.substring(1).toLowerCase()}')
+    .join(' ');
 
 void _showSavedSheet(BuildContext context) {
   final state = AppScope.of(context);

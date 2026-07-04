@@ -211,7 +211,7 @@ const locationCategoryItems =
     'Activity': [
       CategoryItem(
         images: [
-          'assets/images/banner_smart_living.png',
+          'assets/images/cbd_clubhouse.jpg',
           'assets/images/property_3.png',
         ],
         title: 'Morning Gym Class',
@@ -246,11 +246,11 @@ const locationCategoryItems =
     'Facilities': [
       CategoryItem(
         images: [
-          'assets/images/banner_smart_living.png',
+          'assets/images/cbd_clubhouse.jpg',
           'assets/images/banner_discover.png',
         ],
-        title: 'CBD Clubhouse Gym',
-        subtitle: '06:00–21:00 · Clubhouse',
+        title: 'CitraGrand Clubhouse',
+        subtitle: '06:00–21:00 · Pool & Gym',
         badge: 'Available now',
       ),
       CategoryItem(
@@ -388,8 +388,8 @@ const locationCategoryItems =
     'Activity': [
       CategoryItem(
         images: [
+          'assets/images/sby_golf.jpg',
           'assets/images/property_1.png',
-          'assets/images/banner_smart_living.png',
         ],
         title: 'Sunrise Golf Session',
         subtitle: 'Today 06:00 · Ciputra Golf',
@@ -413,18 +413,18 @@ const locationCategoryItems =
       ),
       CategoryItem(
         images: [
-          'assets/images/banner_smart_living.png',
+          'assets/images/sby_kidspool.jpg',
           'assets/images/property_3.png',
         ],
-        title: 'Aqua Aerobics',
+        title: 'Kids Water Playground',
         subtitle: 'Sun 08:00 · Family Pool',
       ),
     ],
     'Facilities': [
       CategoryItem(
         images: [
+          'assets/images/sby_golf.jpg',
           'assets/images/property_1.png',
-          'assets/images/banner_smart_living.png',
         ],
         title: 'Ciputra Golf, Club & Resto',
         subtitle: '06:00–18:00 · Bukit Golf',
@@ -448,10 +448,10 @@ const locationCategoryItems =
       ),
       CategoryItem(
         images: [
-          'assets/images/banner_smart_living.png',
-          'assets/images/banner_discover.png',
+          'assets/images/sby_sportclub.jpg',
+          'assets/images/property_2.png',
         ],
-        title: 'Sports Club Pool & Tennis',
+        title: 'Sports Club',
         subtitle: '06:00–21:00 · Sports Club',
         badge: 'Busy now',
       ),

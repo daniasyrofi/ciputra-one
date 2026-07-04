@@ -3,6 +3,7 @@ import 'package:heroicons/heroicons.dart';
 
 import '../app_state.dart';
 import '../theme.dart';
+import '../widgets/hero_unit_card.dart';
 
 class BillsScreen extends StatelessWidget {
   const BillsScreen({super.key, required this.bottomPadding});
@@ -12,6 +13,7 @@ class BillsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
+    final unit = units[state.activeUnit];
 
     return SafeArea(
       bottom: false,
@@ -56,7 +58,7 @@ class BillsScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'New Park Avenue • Citra Sentul Raya • AD/23',
+                  '${unit.shortTitle} • ${unit.subtitle}',
                   style: AppText.footnote.copyWith(color: AppColors.gray),
                 ),
                 const SizedBox(height: 16),
