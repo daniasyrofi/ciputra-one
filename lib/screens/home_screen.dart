@@ -1,0 +1,468 @@
+import 'package:flutter/material.dart';
+
+import '../app_state.dart';
+import '../theme.dart';
+import '../widgets/hero_unit_card.dart';
+import '../widgets/promo_carousel.dart';
+import '../widgets/property_card.dart';
+
+const _properties = [
+  Property(
+    id: 'rhine',
+    name: 'Cluster Rhine',
+    rating: 4.8,
+    reviews: 12,
+    price: 'IDR 1.2 million',
+    beds: 3,
+    baths: 2,
+    images: [
+      'assets/images/property_1.png',
+      'assets/images/property_2.png',
+      'assets/images/property_3.png',
+    ],
+  ),
+  Property(
+    id: 'seine',
+    name: 'Cluster Seine',
+    rating: 4.6,
+    reviews: 9,
+    price: 'IDR 1.4 million',
+    beds: 4,
+    baths: 3,
+    images: [
+      'assets/images/property_2.png',
+      'assets/images/property_3.png',
+      'assets/images/property_1.png',
+    ],
+  ),
+];
+
+const _chips = [
+  (Icons.auto_awesome_outlined, 'Activity'),
+  (Icons.apartment_outlined, 'Facilities'),
+  (Icons.insert_chart_outlined_outlined, 'Events'),
+  (Icons.near_me_outlined, 'Nearby'),
+  (Icons.sell_outlined, 'Offers'),
+];
+
+const _quickActions = [
+  ('assets/images/icon_my_unit.png', 'My Unit'),
+  ('assets/images/icon_basket.png', 'Guest Card'),
+  ('assets/images/icon_basket.png', 'Report'),
+  ('assets/images/icon_basket.png', 'Help'),
+];
+
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key, required this.bottomPadding});
+
+  final double bottomPadding;
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _chip = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      bottom: false,
+      child: ListView(
+        padding: EdgeInsets.only(bottom: widget.bottomPadding + 24),
+        children: [
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+            child: _HomeHeader(),
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+            child: HeroUnitCard(),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+            child: Row(
+              children: [
+                for (final (i, action) in _quickActions.indexed) ...[
+                  if (i > 0) const SizedBox(width: 6),
+                  Expanded(
+                    child: _QuickAction(
+                      image: action.$1,
+                      label: action.$2,
+                      onTap: () => _showQuickActionSheet(context, action.$2),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 6),
+            child: PromoCarousel(),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: SizedBox(
+              height: 34,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                itemCount: _chips.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (_, i) {
+                  final active = i == _chip;
+                  return GestureDetector(
+                    onTap: () => setState(() => _chip = i),
+                    child: AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      padding: const EdgeInsets.fromLTRB(12, 0, 16, 0),
+                      decoration: BoxDecoration(
+                        color: active ? AppColors.teal : AppColors.surface,
+                        borderRadius: BorderRadius.circular(999),
+                        boxShadow: active
+                            ? [
+                                BoxShadow(
+                                  color: Colors.black.withValues(alpha: 0.05),
+                                  blurRadius: 2,
+                                  offset: const Offset(0, 1),
+                                ),
+                              ]
+                            : null,
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            _chips[i].$1,
+                            size: 16,
+                            color: active ? Colors.white : AppColors.secondary,
+                          ),
+                          const SizedBox(width: 4),
+                          Text(
+                            _chips[i].$2,
+                            style: (active
+                                    ? AppText.footnoteEm
+                                    : AppText.footnote)
+                                .copyWith(
+                              color:
+                                  active ? Colors.white : AppColors.secondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 6),
+            child: SizedBox(
+              height: 353,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                itemCount: _properties.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                itemBuilder: (_, i) => PropertyCard(
+                  property: _properties[i],
+                  width: MediaQuery.sizeOf(context).width - 43,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _HomeHeader extends StatelessWidget {
+  const _HomeHeader();
+
+  @override
+  Widget build(BuildContext context) {
+    final state = AppScope.of(context);
+
+    return Row(
+      children: [
+        GestureDetector(
+          onTap: () => _showProfileSheet(context),
+          child: Container(
+            width: 40,
+            height: 40,
+            decoration: const BoxDecoration(
+              color: Color(0xFFE3EAEA),
+              shape: BoxShape.circle,
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Transform.rotate(
+              angle: 0.064,
+              child: Image.asset('assets/images/avatar_fox.png',
+                  fit: BoxFit.cover),
+            ),
+          ),
+        ),
+        Expanded(
+          child: GestureDetector(
+            onTap: () => _showLocationSheet(context),
+            behavior: HitTestBehavior.opaque,
+            child: Column(
+              children: [
+                Text('CURRENT LOCATION', style: AppText.caption1),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(Icons.location_on_outlined,
+                        size: 20, color: AppColors.ink),
+                    const SizedBox(width: 4),
+                    Text(state.location, style: AppText.headline),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.keyboard_arrow_down,
+                        size: 20, color: AppColors.ink),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+        GestureDetector(
+          onTap: () => _showNotificationsSheet(context),
+          child: SizedBox(
+            width: 44,
+            height: 44,
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  left: 0,
+                  bottom: 0,
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    decoration: const BoxDecoration(
+                      color: AppColors.teal,
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(Icons.notifications,
+                        size: 24, color: Colors.white),
+                  ),
+                ),
+                if (state.unreadCount > 0)
+                  Positioned(
+                    right: 0,
+                    top: 0,
+                    child: Container(
+                      width: 20,
+                      height: 20,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: AppColors.red,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: Colors.white),
+                      ),
+                      child: Text(
+                        '${state.unreadCount}',
+                        style: AppText.footnoteEm.copyWith(
+                            color: Colors.white, height: 1, fontSize: 12),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _QuickAction extends StatelessWidget {
+  const _QuickAction({
+    required this.image,
+    required this.label,
+    required this.onTap,
+  });
+
+  final String image;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTap: onTap,
+      child: Container(
+        height: 84,
+        padding: const EdgeInsets.symmetric(vertical: 10),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          children: [
+            Image.asset(image, width: 44, height: 44),
+            const SizedBox(height: 4),
+            Text(label, style: AppText.caption1Em),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+void _showLocationSheet(BuildContext context) {
+  final state = AppScope.of(context);
+  const locations = ['Ciputra Sentul', 'CitraGrand Cibubur', 'CitraLand Surabaya'];
+
+  showModalBottomSheet(
+    context: context,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    backgroundColor: Colors.white,
+    builder: (sheetContext) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Choose Location', style: AppText.title3Em),
+            const SizedBox(height: 8),
+            for (final loc in locations)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                onTap: () {
+                  state.setLocation(loc);
+                  Navigator.pop(sheetContext);
+                },
+                leading: const Icon(Icons.location_on_outlined,
+                    color: AppColors.teal),
+                title: Text(loc, style: AppText.body),
+                trailing: loc == state.location
+                    ? const Icon(Icons.check_circle, color: AppColors.teal)
+                    : null,
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+void _showNotificationsSheet(BuildContext context) {
+  final state = AppScope.of(context);
+  state.readNotifications();
+
+  showModalBottomSheet(
+    context: context,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    backgroundColor: Colors.white,
+    builder: (_) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('Notifications', style: AppText.title3Em),
+            const SizedBox(height: 8),
+            const ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: CircleAvatar(
+                backgroundColor: AppColors.heroSurface,
+                child: Icon(Icons.receipt_long, color: AppColors.teal),
+              ),
+              title: Text('IPL bill is due soon'),
+              subtitle: Text('Pay before 10 Jul to avoid late fees.'),
+            ),
+            const ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: CircleAvatar(
+                backgroundColor: AppColors.heroSurface,
+                child: Icon(Icons.inventory_2_outlined, color: AppColors.teal),
+              ),
+              title: Text('Package at the lobby'),
+              subtitle: Text('A courier dropped off a package for AD/23.'),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+void _showQuickActionSheet(BuildContext context, String label) {
+  showModalBottomSheet(
+    context: context,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    backgroundColor: Colors.white,
+    builder: (_) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(
+              label == 'My Unit'
+                  ? 'assets/images/icon_my_unit.png'
+                  : 'assets/images/icon_basket.png',
+              width: 64,
+              height: 64,
+            ),
+            const SizedBox(height: 12),
+            Text(label, style: AppText.title3Em),
+            const SizedBox(height: 4),
+            Text(
+              'This flow is coming next in the prototype.',
+              style: AppText.footnote.copyWith(color: AppColors.gray),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+void _showProfileSheet(BuildContext context) {
+  showModalBottomSheet(
+    context: context,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    backgroundColor: Colors.white,
+    builder: (_) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 64,
+              height: 64,
+              decoration: const BoxDecoration(
+                color: Color(0xFFE3EAEA),
+                shape: BoxShape.circle,
+              ),
+              clipBehavior: Clip.antiAlias,
+              child:
+                  Image.asset('assets/images/avatar_fox.png', fit: BoxFit.cover),
+            ),
+            const SizedBox(height: 12),
+            Text('Dani Asyrofi', style: AppText.title3Em),
+            const SizedBox(height: 4),
+            Text(
+              'Unit Owner • Citra Garden Puri London AD/23',
+              style: AppText.footnote.copyWith(color: AppColors.gray),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
