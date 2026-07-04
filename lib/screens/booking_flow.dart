@@ -14,8 +14,18 @@ import '../widgets/staggered_reveal.dart';
 
 const _weekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
 const _months = [
-  'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-  'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+  'Jan',
+  'Feb',
+  'Mar',
+  'Apr',
+  'May',
+  'Jun',
+  'Jul',
+  'Aug',
+  'Sep',
+  'Oct',
+  'Nov',
+  'Dec',
 ];
 
 String _fmtDate(DateTime d) =>
@@ -77,7 +87,12 @@ _Meta _metaFor(String name) {
       n.contains('sport')) {
     return (
       capacity: 'Up to 4 players',
-      amenities: ['Pro flooring', 'Net & lighting', 'Equipment rental', 'Seating'],
+      amenities: [
+        'Pro flooring',
+        'Net & lighting',
+        'Equipment rental',
+        'Seating',
+      ],
       about:
           'Book a court for a match or practice session. Evening slots include '
           'court lighting.',
@@ -87,7 +102,12 @@ _Meta _metaFor(String name) {
   if (n.contains('amphitheater') || n.contains('amphitheatre')) {
     return (
       capacity: 'Up to 150 seats',
-      amenities: ['Open-air stage', 'Terraced seating', 'Stage lighting', 'Power'],
+      amenities: [
+        'Open-air stage',
+        'Terraced seating',
+        'Stage lighting',
+        'Power',
+      ],
       about:
           'An open-air venue for performances and community events. Reserve the '
           'stage for a scheduled program.',
@@ -138,8 +158,13 @@ class _FacilityDetailScreen extends StatefulWidget {
 
 class _FacilityDetailScreenState extends State<_FacilityDetailScreen>
     with SingleTickerProviderStateMixin, RouteEntranceReveal {
+  // Reference pacing: a short stillness after the hero lands, then the
+  // sections materialize in unhurried beats.
   @override
-  Duration get revealDuration => const Duration(milliseconds: 650);
+  Duration get revealDelay => const Duration(milliseconds: 220);
+
+  @override
+  Duration get revealDuration => const Duration(milliseconds: 950);
 
   @override
   Widget build(BuildContext context) {
@@ -158,19 +183,26 @@ class _FacilityDetailScreenState extends State<_FacilityDetailScreen>
               const HeroIcon(HeroIcons.clock, size: 16, color: AppColors.gray),
               const SizedBox(width: 6),
               Expanded(
-                child: Text(widget.subtitle,
-                    style: AppText.footnote.copyWith(color: AppColors.gray)),
+                child: Text(
+                  widget.subtitle,
+                  style: AppText.footnote.copyWith(color: AppColors.gray),
+                ),
               ),
             ],
           ),
           const SizedBox(height: 8),
           Row(
             children: [
-              const HeroIcon(HeroIcons.userGroup,
-                  size: 16, color: AppColors.gray),
+              const HeroIcon(
+                HeroIcons.userGroup,
+                size: 16,
+                color: AppColors.gray,
+              ),
               const SizedBox(width: 6),
-              Text(meta.capacity,
-                  style: AppText.footnote.copyWith(color: AppColors.gray)),
+              Text(
+                meta.capacity,
+                style: AppText.footnote.copyWith(color: AppColors.gray),
+              ),
             ],
           ),
         ],
@@ -180,8 +212,10 @@ class _FacilityDetailScreenState extends State<_FacilityDetailScreen>
         children: [
           Text('About', style: AppText.headline),
           const SizedBox(height: 6),
-          Text(meta.about,
-              style: AppText.subhead.copyWith(color: AppColors.gray)),
+          Text(
+            meta.about,
+            style: AppText.subhead.copyWith(color: AppColors.gray),
+          ),
         ],
       ),
       Column(
@@ -195,8 +229,10 @@ class _FacilityDetailScreenState extends State<_FacilityDetailScreen>
             children: [
               for (final a in meta.amenities)
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 12,
+                    vertical: 8,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.surface,
                     borderRadius: BorderRadius.circular(999),
@@ -239,6 +275,11 @@ class _FacilityDetailScreenState extends State<_FacilityDetailScreen>
               child: StaggeredReveal(
                 animation: revealController,
                 spacing: 20,
+                // Materialize almost in place: crisp beats, soft blur
+                // sharpening, barely any travel.
+                itemFraction: 0.5,
+                slideDistance: 10,
+                blurSigma: 6,
                 children: sections,
               ),
             ),
@@ -254,8 +295,10 @@ class _FacilityDetailScreenState extends State<_FacilityDetailScreen>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text('Free', style: AppText.headline),
-                      Text('Resident booking',
-                          style: AppText.caption1.copyWith(color: AppColors.gray)),
+                      Text(
+                        'Resident booking',
+                        style: AppText.caption1.copyWith(color: AppColors.gray),
+                      ),
                     ],
                   ),
                   const Spacer(),
@@ -275,22 +318,28 @@ class _FacilityDetailScreenState extends State<_FacilityDetailScreen>
                         backgroundColor: AppColors.teal,
                         shape: const StadiumBorder(),
                       ),
-                      child: Text('Book Now',
-                          style: AppText.headline.copyWith(color: Colors.white)),
+                      child: Text(
+                        'Book Now',
+                        style: AppText.headline.copyWith(color: Colors.white),
+                      ),
                     ),
                   ),
                 ],
               )
             : Row(
                 children: [
-                  const HeroIcon(HeroIcons.checkCircle,
-                      style: HeroIconStyle.solid,
-                      size: 20,
-                      color: AppColors.green),
+                  const HeroIcon(
+                    HeroIcons.checkCircle,
+                    style: HeroIconStyle.solid,
+                    size: 20,
+                    color: AppColors.green,
+                  ),
                   const SizedBox(width: 8),
                   Expanded(
-                    child: Text('Open to residents, no booking needed',
-                        style: AppText.footnote.copyWith(color: AppColors.gray)),
+                    child: Text(
+                      'Open to residents, no booking needed',
+                      style: AppText.footnote.copyWith(color: AppColors.gray),
+                    ),
                   ),
                 ],
               ),
@@ -323,7 +372,10 @@ class _BookingScreenState extends State<_BookingScreen> {
   void initState() {
     super.initState();
     final today = DateTime.now();
-    _dates = List.generate(14, (i) => DateTime(today.year, today.month, today.day + i));
+    _dates = List.generate(
+      14,
+      (i) => DateTime(today.year, today.month, today.day + i),
+    );
   }
 
   @override
@@ -382,17 +434,16 @@ class _BookingScreenState extends State<_BookingScreen> {
                 onPressed: () =>
                     _step == 0 ? Navigator.pop(context) : _goTo(_step - 1),
               ),
-              title: FlowStepBar(step: _step, labels: const ['Schedule', 'Review']),
+              title: FlowStepBar(
+                step: _step,
+                labels: const ['Schedule', 'Review'],
+              ),
               centerTitle: true,
             ),
       body: PageView(
         controller: _controller,
         physics: const NeverScrollableScrollPhysics(),
-        children: [
-          _scheduleStep(),
-          _reviewStep(),
-          _successStep(),
-        ],
+        children: [_scheduleStep(), _reviewStep(), _successStep()],
       ),
     );
   }
@@ -463,8 +514,7 @@ class _BookingScreenState extends State<_BookingScreen> {
                 spacing: 8,
                 runSpacing: 10,
                 children: [
-                  for (var i = 0; i < _slots.length; i++)
-                    _slotChip(i),
+                  for (var i = 0; i < _slots.length; i++) _slotChip(i),
                 ],
               ),
               const SizedBox(height: 24),
@@ -488,8 +538,10 @@ class _BookingScreenState extends State<_BookingScreen> {
                 disabledBackgroundColor: AppColors.line,
                 shape: const StadiumBorder(),
               ),
-              child: Text('Continue',
-                  style: AppText.headline.copyWith(color: Colors.white)),
+              child: Text(
+                'Continue',
+                style: AppText.headline.copyWith(color: Colors.white),
+              ),
             ),
           ),
         ),
@@ -509,12 +561,10 @@ class _BookingScreenState extends State<_BookingScreen> {
           color: active
               ? AppColors.teal
               : booked
-                  ? AppColors.surface
-                  : Colors.white,
+              ? AppColors.surface
+              : Colors.white,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(
-            color: active ? AppColors.teal : AppColors.line,
-          ),
+          border: Border.all(color: active ? AppColors.teal : AppColors.line),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -525,8 +575,8 @@ class _BookingScreenState extends State<_BookingScreen> {
                 color: active
                     ? Colors.white
                     : booked
-                        ? AppColors.line
-                        : AppColors.ink,
+                    ? AppColors.line
+                    : AppColors.ink,
                 decoration: booked ? TextDecoration.lineThrough : null,
               ),
             ),
@@ -540,10 +590,12 @@ class _BookingScreenState extends State<_BookingScreen> {
                       : AppColors.teal.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(999),
                 ),
-                child: Text('Popular',
-                    style: AppText.caption2Em.copyWith(
-                      color: active ? Colors.white : AppColors.teal,
-                    )),
+                child: Text(
+                  'Popular',
+                  style: AppText.caption2Em.copyWith(
+                    color: active ? Colors.white : AppColors.teal,
+                  ),
+                ),
               ),
             ],
           ],
@@ -591,13 +643,23 @@ class _BookingScreenState extends State<_BookingScreen> {
                     const SizedBox(height: 16),
                     const Divider(height: 1, color: AppColors.line),
                     const SizedBox(height: 16),
-                    _reviewRow(HeroIcons.calendarDays, 'Date',
-                        _fmtDate(_dates[_dateIndex])),
+                    _reviewRow(
+                      HeroIcons.calendarDays,
+                      'Date',
+                      _fmtDate(_dates[_dateIndex]),
+                    ),
                     _reviewRow(HeroIcons.clock, 'Time', _slots[_slotIndex!]),
-                    _reviewRow(HeroIcons.userGroup, 'Guests', '$_guests people'),
-                    _reviewRow(HeroIcons.homeModern, 'For unit',
-                        activeUnitOf(AppScope.of(context)).subtitle,
-                        last: true),
+                    _reviewRow(
+                      HeroIcons.userGroup,
+                      'Guests',
+                      '$_guests people',
+                    ),
+                    _reviewRow(
+                      HeroIcons.homeModern,
+                      'For unit',
+                      activeUnitOf(AppScope.of(context)).subtitle,
+                      last: true,
+                    ),
                   ],
                 ),
               ),
@@ -610,15 +672,17 @@ class _BookingScreenState extends State<_BookingScreen> {
                 ),
                 child: Row(
                   children: [
-                    const HeroIcon(HeroIcons.informationCircle,
-                        size: 18, color: AppColors.teal),
+                    const HeroIcon(
+                      HeroIcons.informationCircle,
+                      size: 18,
+                      color: AppColors.teal,
+                    ),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
                         'Free for residents. Please cancel at least 2 hours '
                         'before your slot if plans change.',
-                        style:
-                            AppText.caption1.copyWith(color: AppColors.teal),
+                        style: AppText.caption1.copyWith(color: AppColors.teal),
                       ),
                     ),
                   ],
@@ -637,8 +701,10 @@ class _BookingScreenState extends State<_BookingScreen> {
                 backgroundColor: AppColors.teal,
                 shape: const StadiumBorder(),
               ),
-              child: Text('Confirm Booking',
-                  style: AppText.headline.copyWith(color: Colors.white)),
+              child: Text(
+                'Confirm Booking',
+                style: AppText.headline.copyWith(color: Colors.white),
+              ),
             ),
           ),
         ),
@@ -646,8 +712,12 @@ class _BookingScreenState extends State<_BookingScreen> {
     );
   }
 
-  Widget _reviewRow(HeroIcons icon, String label, String value,
-      {bool last = false}) {
+  Widget _reviewRow(
+    HeroIcons icon,
+    String label,
+    String value, {
+    bool last = false,
+  }) {
     return Padding(
       padding: EdgeInsets.only(bottom: last ? 0 : 14),
       child: Row(
@@ -657,11 +727,13 @@ class _BookingScreenState extends State<_BookingScreen> {
           Text(label, style: AppText.footnote.copyWith(color: AppColors.gray)),
           const Spacer(),
           Flexible(
-            child: Text(value,
-                style: AppText.footnoteEm,
-                textAlign: TextAlign.right,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis),
+            child: Text(
+              value,
+              style: AppText.footnoteEm,
+              textAlign: TextAlign.right,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
         ],
       ),
@@ -697,15 +769,17 @@ class _BookingScreenState extends State<_BookingScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Reference',
-                        style:
-                            AppText.caption1.copyWith(color: AppColors.gray)),
+                    Text(
+                      'Reference',
+                      style: AppText.caption1.copyWith(color: AppColors.gray),
+                    ),
                     const SizedBox(height: 2),
                     Text(b.id, style: AppText.headline),
                     const SizedBox(height: 12),
-                    Text('${b.facility} · ${_fmtDate(b.date)} · ${b.slot}',
-                        style:
-                            AppText.footnote.copyWith(color: AppColors.gray)),
+                    Text(
+                      '${b.facility} · ${_fmtDate(b.date)} · ${b.slot}',
+                      style: AppText.footnote.copyWith(color: AppColors.gray),
+                    ),
                   ],
                 ),
               ),
@@ -721,8 +795,10 @@ class _BookingScreenState extends State<_BookingScreen> {
                   side: const BorderSide(color: AppColors.teal),
                   shape: const StadiumBorder(),
                 ),
-                child: Text('View my bookings',
-                    style: AppText.headline.copyWith(color: AppColors.teal)),
+                child: Text(
+                  'View my bookings',
+                  style: AppText.headline.copyWith(color: AppColors.teal),
+                ),
               ),
             ),
             const SizedBox(height: 10),
@@ -736,8 +812,10 @@ class _BookingScreenState extends State<_BookingScreen> {
                   backgroundColor: AppColors.teal,
                   shape: const StadiumBorder(),
                 ),
-                child: Text('Done',
-                    style: AppText.headline.copyWith(color: Colors.white)),
+                child: Text(
+                  'Done',
+                  style: AppText.headline.copyWith(color: Colors.white),
+                ),
               ),
             ),
           ],
@@ -756,29 +834,34 @@ class _GuestStepper extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget btn(HeroIcons icon, VoidCallback? onTap) => GestureDetector(
-          onTap: onTap,
-          child: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: onTap == null ? AppColors.line : AppColors.teal,
-              ),
-            ),
-            child: HeroIcon(icon,
-                size: 18,
-                color: onTap == null ? AppColors.line : AppColors.teal),
+      onTap: onTap,
+      child: Container(
+        width: 40,
+        height: 40,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: onTap == null ? AppColors.line : AppColors.teal,
           ),
-        );
+        ),
+        child: HeroIcon(
+          icon,
+          size: 18,
+          color: onTap == null ? AppColors.line : AppColors.teal,
+        ),
+      ),
+    );
 
     return Row(
       children: [
         btn(HeroIcons.minus, value > 1 ? () => onChanged(value - 1) : null),
         SizedBox(
           width: 56,
-          child: Text('$value',
-              textAlign: TextAlign.center, style: AppText.title3Em),
+          child: Text(
+            '$value',
+            textAlign: TextAlign.center,
+            style: AppText.title3Em,
+          ),
         ),
         btn(HeroIcons.plus, value < 50 ? () => onChanged(value + 1) : null),
       ],
@@ -812,8 +895,10 @@ class MyBookingsScreen extends StatelessWidget {
         builder: (context, _) {
           if (state.bookings.isEmpty) {
             return Center(
-              child: Text('No bookings yet.',
-                  style: AppText.footnote.copyWith(color: AppColors.gray)),
+              child: Text(
+                'No bookings yet.',
+                style: AppText.footnote.copyWith(color: AppColors.gray),
+              ),
             );
           }
           return ListView.separated(
@@ -833,25 +918,36 @@ class MyBookingsScreen extends StatelessWidget {
                     ClipRRect(
                       borderRadius: BorderRadius.circular(10),
                       child: SizedBox(
-                          width: 56, height: 56, child: RevealImage(b.image)),
+                        width: 56,
+                        height: 56,
+                        child: RevealImage(b.image),
+                      ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(b.facility,
-                              style: AppText.footnoteEm,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis),
+                          Text(
+                            b.facility,
+                            style: AppText.footnoteEm,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                           const SizedBox(height: 2),
-                          Text('${_fmtDate(b.date)} · ${b.slot}',
-                              style: AppText.footnote
-                                  .copyWith(color: AppColors.gray)),
+                          Text(
+                            '${_fmtDate(b.date)} · ${b.slot}',
+                            style: AppText.footnote.copyWith(
+                              color: AppColors.gray,
+                            ),
+                          ),
                           const SizedBox(height: 2),
-                          Text(b.id,
-                              style: AppText.caption1
-                                  .copyWith(color: AppColors.teal)),
+                          Text(
+                            b.id,
+                            style: AppText.caption1.copyWith(
+                              color: AppColors.teal,
+                            ),
+                          ),
                         ],
                       ),
                     ),
@@ -895,4 +991,3 @@ class _CircleButton extends StatelessWidget {
     );
   }
 }
-

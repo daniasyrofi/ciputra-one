@@ -1,3 +1,5 @@
+import 'dart:ui' show ImageFilter;
+
 import 'package:flutter/material.dart';
 
 import '../motion.dart';
@@ -13,6 +15,7 @@ class StaggeredReveal extends StatelessWidget {
     required this.children,
     this.itemFraction = 0.6,
     this.slideDistance = 16,
+    this.blurSigma = 0,
     this.curve = Curves.easeOutCubic,
     this.crossAxisAlignment = CrossAxisAlignment.start,
     this.spacing = 0,
@@ -27,6 +30,12 @@ class StaggeredReveal extends StatelessWidget {
   /// crisper, more distinct staggered beat.
   final double itemFraction;
   final double slideDistance;
+
+  /// When above zero, items materialize: they start softly blurred and
+  /// sharpen as they fade in. Paired with a small [slideDistance], this is
+  /// the reference-grade "content condenses into place" look, calmer than
+  /// a plain slide because nothing travels far.
+  final double blurSigma;
   final Curve curve;
   final CrossAxisAlignment crossAxisAlignment;
   final double spacing;
@@ -44,6 +53,7 @@ class StaggeredReveal extends StatelessWidget {
             animation: animation,
             interval: _intervalFor(i, count),
             slideDistance: slideDistance,
+            blurSigma: blurSigma,
             curve: curve,
             child: children[i],
           ),
@@ -64,6 +74,7 @@ class _RevealItem extends StatelessWidget {
     required this.animation,
     required this.interval,
     required this.slideDistance,
+    required this.blurSigma,
     required this.curve,
     required this.child,
   });
@@ -71,6 +82,7 @@ class _RevealItem extends StatelessWidget {
   final Animation<double> animation;
   final Interval interval;
   final double slideDistance;
+  final double blurSigma;
   final Curve curve;
   final Widget child;
 
@@ -84,13 +96,27 @@ class _RevealItem extends StatelessWidget {
     return AnimatedBuilder(
       animation: curved,
       child: child,
-      builder: (context, child) => Opacity(
-        opacity: curved.value.clamp(0.0, 1.0),
-        child: Transform.translate(
+      builder: (context, child) {
+        final v = curved.value.clamp(0.0, 1.0);
+        Widget content = Transform.translate(
           offset: Offset(0, (1 - curved.value) * slideDistance),
           child: child,
-        ),
-      ),
+        );
+        // Sharpen as the item arrives. Skipped entirely near rest so the
+        // settled tree pays no filter cost.
+        final sigma = blurSigma * (1 - v);
+        if (sigma > 0.1) {
+          content = ImageFiltered(
+            imageFilter: ImageFilter.blur(
+              sigmaX: sigma,
+              sigmaY: sigma,
+              tileMode: TileMode.decal,
+            ),
+            child: content,
+          );
+        }
+        return Opacity(opacity: v, child: content);
+      },
     );
   }
 }
@@ -121,7 +147,24 @@ mixin RouteEntranceReveal<T extends StatefulWidget>
   /// from however long the route took to push in.
   Duration get revealDuration => const Duration(milliseconds: 700);
 
+  /// Quiet beat between the route settling and the reveal starting.
+  /// Reference-grade apps hold a short stillness after the hero lands
+  /// before content materializes; it makes the arrival feel intentional
+  /// instead of hurried.
+  Duration get revealDelay => Duration.zero;
+
   bool _revealArmed = false;
+
+  void _startReveal() {
+    if (!mounted) return;
+    if (revealDelay == Duration.zero) {
+      revealController.forward();
+      return;
+    }
+    Future<void>.delayed(revealDelay).then((_) {
+      if (mounted) revealController.forward();
+    });
+  }
 
   @override
   void didChangeDependencies() {
@@ -138,14 +181,14 @@ mixin RouteEntranceReveal<T extends StatefulWidget>
 
     final routeAnimation = ModalRoute.of(context)?.animation;
     if (routeAnimation == null || routeAnimation.isCompleted) {
-      revealController.forward();
+      _startReveal();
       return;
     }
 
     void onStatus(AnimationStatus status) {
       if (status != AnimationStatus.completed) return;
       routeAnimation.removeStatusListener(onStatus);
-      if (mounted) revealController.forward();
+      _startReveal();
     }
 
     routeAnimation.addStatusListener(onStatus);
@@ -177,7 +220,8 @@ class EntranceChoreography extends StatefulWidget {
     required this.children,
     this.step = const Duration(milliseconds: 70),
     this.blockDuration = const Duration(milliseconds: 430),
-    this.slideDistance = 14,
+    this.slideDistance = 8,
+    this.blurSigma = 5,
     this.curve = AppCurve.arrive,
     this.crossAxisAlignment = CrossAxisAlignment.stretch,
   });
@@ -192,7 +236,13 @@ class EntranceChoreography extends StatefulWidget {
   /// How long each individual block's own fade + rise takes.
   final Duration blockDuration;
 
+  /// Small on purpose: reference-grade entrances materialize content
+  /// nearly in place (a short rise plus [blurSigma] sharpening) instead of
+  /// sliding it in from a distance.
   final double slideDistance;
+
+  /// Blocks start softly blurred and sharpen as they arrive.
+  final double blurSigma;
   final Curve curve;
   final CrossAxisAlignment crossAxisAlignment;
 
@@ -258,6 +308,7 @@ class _EntranceChoreographyState extends State<EntranceChoreography>
             animation: _controller,
             interval: _intervalFor(i),
             slideDistance: widget.slideDistance,
+            blurSigma: widget.blurSigma,
             curve: widget.curve,
             child: widget.children[i],
           ),
