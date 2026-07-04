@@ -7,12 +7,12 @@ import '../theme.dart';
 import 'fake_qr.dart';
 import 'hero_unit_card.dart';
 
-Future<void> showAccessSheet(BuildContext context, [UnitInfo? unit]) {
+Future<void> showAccessSheet(BuildContext context, UnitInfo unit) {
   return showModalBottomSheet(
     context: context,
     backgroundColor: Colors.transparent,
     isScrollControlled: true,
-    builder: (_) => AccessSheet(unit: unit ?? units.first),
+    builder: (_) => AccessSheet(unit: unit),
   );
 }
 

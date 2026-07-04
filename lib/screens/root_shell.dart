@@ -59,7 +59,7 @@ class RootShellState extends State<RootShell> {
               onSelect: goToTab,
               onAccess: () => showAccessSheet(
                 context,
-                units[AppScope.of(context).activeUnit],
+                activeUnitOf(AppScope.of(context)),
               ),
             ),
           ),

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
 
@@ -7,12 +9,10 @@ import '../theme.dart';
 import 'access_sheet.dart';
 import 'reveal_image.dart';
 
-/// A unit the resident can access. The card behaves like a physical access
-/// card: fixed proportions, swipeable when the user has more than one unit.
-///
-/// [location] ties the unit to one of the three townships in the location
-/// switcher — it is the single source of truth linking "which card you're
-/// on" to "which township's feed you see", so the two can never disagree.
+/// One unit the resident can access within a township. The card behaves
+/// like a physical access card: fixed proportions, swipeable when the
+/// household owns more than one unit in the same township (e.g. a premium
+/// block and a starter block).
 class UnitInfo {
   const UnitInfo({
     required this.id,
@@ -21,10 +21,6 @@ class UnitInfo {
     required this.badge,
     required this.hasBill,
     required this.houseImage,
-    required this.location,
-    this.logoAsset,
-    this.logoText,
-    this.logoOnChip = false,
   });
 
   final String id;
@@ -32,10 +28,28 @@ class UnitInfo {
   final String subtitle;
   final String badge;
   final bool hasBill;
-  final String location;
 
   /// Building render blended into the card's right side.
   final String houseImage;
+
+  String get shortTitle => title.replaceAll('\n', ' ');
+}
+
+/// A real Ciputra township: one brand (logo) and one or more owned units.
+/// This is the single source of truth for "location" — the header's
+/// "Choose Location" sheet and the unit-card pager both read the same
+/// [townships] list, so they can never disagree on what's active.
+class Township {
+  const Township({
+    required this.location,
+    required this.units,
+    this.logoAsset,
+    this.logoText,
+    this.logoOnChip = false,
+  });
+
+  final String location;
+  final List<UnitInfo> units;
 
   /// Brand mark: an image when available, else a text wordmark.
   final String? logoAsset;
@@ -44,65 +58,92 @@ class UnitInfo {
   /// Wrap the logo in a white chip — for full-color marks that would lose
   /// contrast painted directly on the teal hero.
   final bool logoOnChip;
-
-  String get shortTitle => title.replaceAll('\n', ' ');
 }
 
-/// Real Ciputra townships, researched Jul 2026. Each maps 1:1 to a location
-/// in the header's "Choose Location" sheet.
-const units = [
-  UnitInfo(
-    id: 'park-avenue',
-    title: 'New Park\nAvenue',
-    subtitle: 'Citra Sentul Raya • AD/23',
-    badge: 'UNIT OWNER',
-    hasBill: true,
-    houseImage: 'assets/images/hero_house.png',
+/// Real Ciputra townships, researched Jul 2026. Citra Sentul Raya has two
+/// owned units in different blocks (New Park Avenue: premium; Cluster
+/// Volga: entry-level) to show that a household's units within one
+/// township can differ in tier — swiping between them never changes the
+/// township/location itself.
+const townships = [
+  Township(
     location: 'Citra Sentul Raya',
     logoAsset: 'assets/images/logo_citra_sentul.png',
+    units: [
+      UnitInfo(
+        id: 'park-avenue',
+        title: 'New Park\nAvenue',
+        subtitle: 'Citra Sentul Raya • AD/23',
+        badge: 'UNIT OWNER',
+        hasBill: true,
+        houseImage: 'assets/images/hero_house.png',
+      ),
+      UnitInfo(
+        id: 'volga',
+        title: 'Cluster\nVolga',
+        subtitle: 'Citra Sentul Raya • Blok L08',
+        badge: 'UNIT OWNER',
+        hasBill: false,
+        houseImage: 'assets/images/csr_house_volga.jpg',
+      ),
+    ],
   ),
-  UnitInfo(
-    id: 'achillea',
-    title: 'Cluster\nAchillea',
-    subtitle: 'CitraGrand Cibubur CBD • L9/12',
-    badge: 'TENANT',
-    hasBill: false,
-    houseImage: 'assets/images/cbd_house_achillea.jpg',
+  Township(
     location: 'CitraGrand Cibubur CBD',
     logoAsset: 'assets/images/logo_cbd.png',
+    units: [
+      UnitInfo(
+        id: 'achillea',
+        title: 'Cluster\nAchillea',
+        subtitle: 'CitraGrand Cibubur CBD • L9/12',
+        badge: 'TENANT',
+        hasBill: false,
+        houseImage: 'assets/images/cbd_house_achillea.jpg',
+      ),
+    ],
   ),
-  UnitInfo(
-    id: 'canna',
-    title: 'Tipe Canna\nBukit Golf',
-    subtitle: 'CitraLand Surabaya • B7/09',
-    badge: 'UNIT OWNER',
-    hasBill: false,
-    houseImage: 'assets/images/sby_house_canna.jpg',
+  Township(
     location: 'CitraLand Surabaya',
     logoAsset: 'assets/images/logo_citraland_sby.png',
     logoOnChip: true,
+    units: [
+      UnitInfo(
+        id: 'canna',
+        title: 'Tipe Canna\nBukit Golf',
+        subtitle: 'CitraLand Surabaya • B7/09',
+        badge: 'UNIT OWNER',
+        hasBill: false,
+        houseImage: 'assets/images/sby_house_canna.jpg',
+      ),
+    ],
   ),
 ];
 
-int unitIndexForLocation(String location) =>
-    units.indexWhere((u) => u.location == location).clamp(0, units.length - 1);
+/// The unit currently active in [AppState] (township + unit within it).
+UnitInfo activeUnitOf(AppState state) =>
+    townships[state.activeTownship].units[state.activeUnit];
 
-/// Pager of unit access cards. The card keeps a fixed, physical-card width;
-/// on wide screens the next card peeks in from the right instead of the
-/// card stretching. The bill strip belongs to the *active* unit: it slides
-/// away when swiping to a unit without bills and back in when returning.
+/// Pager of unit access cards *within one township* — switching township
+/// (via the header's location sheet) mounts a fresh pager for that
+/// township's own units, so units never bleed across locations.
 ///
-/// Fully controlled by [activeUnit] (owned by [AppState]) so that swiping
-/// the pager and picking a location from the header sheet stay in sync
-/// however the change originates.
+/// The active card is always centered, with neighboring units (if any)
+/// peeking symmetrically on both sides — including at the first/last
+/// unit, where the peek is simply empty space.
 class UnitCardsPager extends StatefulWidget {
-  const UnitCardsPager({super.key, required this.activeUnit, this.onUnitChanged});
+  const UnitCardsPager({
+    super.key,
+    required this.township,
+    required this.activeUnit,
+    this.onUnitChanged,
+  });
 
+  final Township township;
   final int activeUnit;
   final ValueChanged<int>? onUnitChanged;
 
   static const _maxCardWidth = 400.0;
-  static const _gap = 8.0;
+  static const _gap = 10.0;
 
   @override
   State<UnitCardsPager> createState() => _UnitCardsPagerState();
@@ -112,6 +153,19 @@ class _UnitCardsPagerState extends State<UnitCardsPager> {
   PageController? _controller;
   double _fraction = 0;
   late int _page = widget.activeUnit;
+
+  // The bill strip is a flap that drops from the card once it has settled,
+  // not a simultaneous pop-in with the feed skeleton below.
+  bool _stripReady = false;
+  Timer? _stripTimer;
+
+  @override
+  void initState() {
+    super.initState();
+    _stripTimer = Timer(const Duration(milliseconds: 350), () {
+      if (mounted) setState(() => _stripReady = true);
+    });
+  }
 
   @override
   void didUpdateWidget(UnitCardsPager oldWidget) {
@@ -132,6 +186,7 @@ class _UnitCardsPagerState extends State<UnitCardsPager> {
 
   @override
   void dispose() {
+    _stripTimer?.cancel();
     _controller?.dispose();
     super.dispose();
   }
@@ -151,14 +206,15 @@ class _UnitCardsPagerState extends State<UnitCardsPager> {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
+    final units = widget.township.units;
     final active = units[_page.clamp(0, units.length - 1)];
-    final showStrip = active.hasBill && !state.billPaid;
+    final showStrip = active.hasBill && !state.billPaid && _stripReady;
 
     return LayoutBuilder(
       builder: (context, constraints) {
         final w = constraints.maxWidth;
         final cardW =
-            (w * 0.92).clamp(0.0, UnitCardsPager._maxCardWidth).toDouble();
+            (w * 0.88).clamp(0.0, UnitCardsPager._maxCardWidth).toDouble();
         final fraction =
             ((cardW + UnitCardsPager._gap) / w).clamp(0.3, 1.0).toDouble();
 
@@ -168,7 +224,6 @@ class _UnitCardsPagerState extends State<UnitCardsPager> {
               height: 220,
               child: PageView.builder(
                 controller: _controllerFor(fraction),
-                padEnds: false,
                 clipBehavior: Clip.none,
                 itemCount: units.length,
                 onPageChanged: (i) {
@@ -177,13 +232,14 @@ class _UnitCardsPagerState extends State<UnitCardsPager> {
                   widget.onUnitChanged?.call(i);
                 },
                 itemBuilder: (_, i) => Padding(
-                  padding: const EdgeInsets.only(right: UnitCardsPager._gap),
-                  child: HeroUnitCard(unit: units[i]),
+                  padding: const EdgeInsets.symmetric(
+                      horizontal: UnitCardsPager._gap / 2),
+                  child: HeroUnitCard(unit: units[i], township: widget.township),
                 ),
               ),
             ),
             Align(
-              alignment: Alignment.centerLeft,
+              alignment: Alignment.center,
               child: SizedBox(
                 width: cardW,
                 child: AnimatedSwitcher(
@@ -246,9 +302,10 @@ class _UnitCardsPagerState extends State<UnitCardsPager> {
 /// One unit access card: teal hero with blended house render, access button
 /// and (when due) the bill strip.
 class HeroUnitCard extends StatelessWidget {
-  const HeroUnitCard({super.key, required this.unit});
+  const HeroUnitCard({super.key, required this.unit, required this.township});
 
   final UnitInfo unit;
+  final Township township;
 
   @override
   Widget build(BuildContext context) {
@@ -292,7 +349,7 @@ class HeroUnitCard extends StatelessWidget {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      _UnitLogo(unit: unit),
+                      _TownshipLogo(township: township),
                       Container(
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 5),
@@ -374,16 +431,16 @@ class HeroUnitCard extends StatelessWidget {
   }
 }
 
-class _UnitLogo extends StatelessWidget {
-  const _UnitLogo({required this.unit});
+class _TownshipLogo extends StatelessWidget {
+  const _TownshipLogo({required this.township});
 
-  final UnitInfo unit;
+  final Township township;
 
   @override
   Widget build(BuildContext context) {
-    if (unit.logoAsset == null) {
+    if (township.logoAsset == null) {
       return Text(
-        unit.logoText ?? '',
+        township.logoText ?? '',
         style: AppText.caption1Em.copyWith(
           color: Colors.white,
           letterSpacing: 2.4,
@@ -391,9 +448,10 @@ class _UnitLogo extends StatelessWidget {
       );
     }
 
-    final image = Image.asset(unit.logoAsset!, height: unit.logoOnChip ? 22 : 20);
+    final image =
+        Image.asset(township.logoAsset!, height: township.logoOnChip ? 22 : 20);
 
-    if (!unit.logoOnChip) return image;
+    if (!township.logoOnChip) return image;
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),

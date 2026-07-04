@@ -39,10 +39,12 @@ class _HomeScreenState extends State<HomeScreen> {
   int _chip = 0;
   bool _loading = false;
   Timer? _loadTimer;
+  final _chipScroll = ScrollController();
 
   @override
   void dispose() {
     _loadTimer?.cancel();
+    _chipScroll.dispose();
     super.dispose();
   }
 
@@ -51,6 +53,13 @@ class _HomeScreenState extends State<HomeScreen> {
       _chip = 0;
       _loading = true;
     });
+    if (_chipScroll.hasClients) {
+      _chipScroll.animateTo(
+        0,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    }
     _loadTimer?.cancel();
     _loadTimer = Timer(const Duration(milliseconds: 650), () {
       if (mounted) setState(() => _loading = false);
@@ -74,8 +83,9 @@ class _HomeScreenState extends State<HomeScreen> {
     // Material 3 window size classes: compact <600dp keeps the 20px frame
     // gutter; medium/expanded (tablets) widen it.
     final gutter = MediaQuery.sizeOf(context).width >= 600 ? 32.0 : 20.0;
-    final activeUnit = AppScope.of(context).activeUnit;
-    final location = units[activeUnit].location;
+    final state = AppScope.of(context);
+    final township = townships[state.activeTownship];
+    final location = township.location;
 
     return SafeArea(
       bottom: false,
@@ -89,7 +99,12 @@ class _HomeScreenState extends State<HomeScreen> {
           Padding(
             padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 6),
             child: UnitCardsPager(
-              activeUnit: activeUnit,
+              // Keyed by location: switching township mounts a fresh pager
+              // (own units, own settle/strip timers) instead of continuing
+              // the previous township's PageView.
+              key: ValueKey(location),
+              township: township,
+              activeUnit: state.activeUnit,
               onUnitChanged: (_) => _refreshForUnit(),
             ),
           ),
@@ -119,6 +134,7 @@ class _HomeScreenState extends State<HomeScreen> {
             child: SizedBox(
               height: 34,
               child: ListView.separated(
+                controller: _chipScroll,
                 scrollDirection: Axis.horizontal,
                 padding: EdgeInsets.symmetric(horizontal: gutter),
                 itemCount: _chips.length,
@@ -194,7 +210,7 @@ class _HomeHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final location = units[state.activeUnit].location;
+    final location = townships[state.activeTownship].location;
 
     return Row(
       children: [
@@ -333,7 +349,7 @@ class _QuickAction extends StatelessWidget {
 void _showLocationSheet(BuildContext context,
     {required VoidCallback onChanged}) {
   final state = AppScope.of(context);
-  final currentLocation = units[state.activeUnit].location;
+  final currentIndex = state.activeTownship;
 
   showModalBottomSheet(
     context: context,
@@ -351,25 +367,29 @@ void _showLocationSheet(BuildContext context,
             Text('Choose Location', style: AppText.title3Em),
             const SizedBox(height: 4),
             Text(
-              'Each location is one of your units.',
+              'Each location holds your unit(s) there.',
               style: AppText.footnote.copyWith(color: AppColors.gray),
             ),
             const SizedBox(height: 8),
-            for (final unit in units)
+            for (final (i, township) in townships.indexed)
               ListTile(
                 contentPadding: EdgeInsets.zero,
                 onTap: () {
-                  final changed = unit.location != currentLocation;
-                  state.setActiveUnit(units.indexOf(unit));
+                  final changed = i != currentIndex;
+                  state.setActiveTownship(i);
                   Navigator.pop(sheetContext);
                   if (changed) onChanged();
                 },
                 leading: const HeroIcon(HeroIcons.mapPin,
                     size: 22, color: AppColors.teal),
-                title: Text(unit.location, style: AppText.body),
-                subtitle: Text(unit.shortTitle,
-                    style: AppText.footnote.copyWith(color: AppColors.gray)),
-                trailing: unit.location == currentLocation
+                title: Text(township.location, style: AppText.body),
+                subtitle: Text(
+                  township.units.length > 1
+                      ? '${township.units.length} units'
+                      : township.units.first.shortTitle,
+                  style: AppText.footnote.copyWith(color: AppColors.gray),
+                ),
+                trailing: i == currentIndex
                     ? const HeroIcon(HeroIcons.checkCircle,
                         style: HeroIconStyle.solid, color: AppColors.teal)
                     : null,
@@ -476,7 +496,7 @@ void _showQuickActionSheet(BuildContext context, String label) {
 
 void _showProfileSheet(BuildContext context) {
   final state = AppScope.of(context);
-  final unit = units[state.activeUnit];
+  final unit = activeUnitOf(state);
   showModalBottomSheet(
     context: context,
     shape: const RoundedRectangleBorder(

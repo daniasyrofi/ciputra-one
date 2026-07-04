@@ -13,7 +13,7 @@ class BillsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final state = AppScope.of(context);
-    final unit = units[state.activeUnit];
+    final unit = activeUnitOf(state);
 
     return SafeArea(
       bottom: false,
