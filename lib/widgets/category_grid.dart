@@ -567,10 +567,19 @@ const locationCategoryItems =
 /// Category feed: featured items as full-width banners, the rest in a
 /// responsive grid (2 cols <600dp, 3 medium, 4 expanded — Material 3).
 class CategoryGrid extends StatelessWidget {
-  const CategoryGrid({super.key, required this.items, required this.loading});
+  const CategoryGrid({
+    super.key,
+    required this.items,
+    required this.loading,
+    this.onItemTap,
+  });
 
   final List<CategoryItem> items;
   final bool loading;
+
+  /// When set, tapping a card invokes this instead of the default preview
+  /// snackbar — e.g. Facilities routes to the booking flow.
+  final void Function(CategoryItem item)? onItemTap;
 
   @override
   Widget build(BuildContext context) {
@@ -604,11 +613,11 @@ class CategoryGrid extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (final item in featured) ...[
-              _FeaturedCard(item: item),
+              _FeaturedCard(item: item, onTap: onItemTap),
               const SizedBox(height: gap + 4),
             ],
             _chunkedRows(
-              [for (final item in rest) _GalleryCard(item: item)],
+              [for (final item in rest) _GalleryCard(item: item, onTap: onItemTap)],
               cols,
               gap,
             ),
@@ -642,9 +651,10 @@ class CategoryGrid extends StatelessWidget {
 /// Square, in-card swipeable photo gallery — browse photos without opening
 /// the detail page, like Airbnb listing cards.
 class _GalleryCard extends StatefulWidget {
-  const _GalleryCard({required this.item});
+  const _GalleryCard({required this.item, this.onTap});
 
   final CategoryItem item;
+  final void Function(CategoryItem item)? onTap;
 
   @override
   State<_GalleryCard> createState() => _GalleryCardState();
@@ -667,12 +677,14 @@ class _GalleryCardState extends State<_GalleryCard> {
     final saved = state.saved.contains(item.title);
 
     return GestureDetector(
-      onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('${item.title} (prototype)'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      ),
+      onTap: () => widget.onTap != null
+          ? widget.onTap!(item)
+          : ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('${item.title} (prototype)'),
+                behavior: SnackBarBehavior.floating,
+              ),
+            ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -798,19 +810,22 @@ class _GalleryCardState extends State<_GalleryCard> {
 
 /// Full-width banner card slotted into the feed to break the grid rhythm.
 class _FeaturedCard extends StatelessWidget {
-  const _FeaturedCard({required this.item});
+  const _FeaturedCard({required this.item, this.onTap});
 
   final CategoryItem item;
+  final void Function(CategoryItem item)? onTap;
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('${item.title} (prototype)'),
-          behavior: SnackBarBehavior.floating,
-        ),
-      ),
+      onTap: () => onTap != null
+          ? onTap!(item)
+          : ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('${item.title} (prototype)'),
+                behavior: SnackBarBehavior.floating,
+              ),
+            ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: SizedBox(

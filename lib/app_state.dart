@@ -1,5 +1,7 @@
 import 'package:flutter/widgets.dart';
 
+import 'models.dart';
+
 /// Shared prototype state: bill status, notifications, saved properties.
 class AppState extends ChangeNotifier {
   bool billPaid = false;
@@ -11,6 +13,25 @@ class AppState extends ChangeNotifier {
   int activeTownship = 0;
   int activeUnit = 0;
   final Set<String> saved = {};
+
+  /// Facility bookings and maintenance reports the resident has filed,
+  /// newest first. Prototype-local — reset on reload.
+  final List<Booking> bookings = [];
+  final List<Report> reports = [];
+  int _seq = 0;
+
+  /// Monotonic per-session sequence for human-readable reference codes.
+  int nextSeq() => ++_seq;
+
+  void addBooking(Booking booking) {
+    bookings.insert(0, booking);
+    notifyListeners();
+  }
+
+  void addReport(Report report) {
+    reports.insert(0, report);
+    notifyListeners();
+  }
 
   void setActiveTownship(int i) {
     if (activeTownship == i) return;

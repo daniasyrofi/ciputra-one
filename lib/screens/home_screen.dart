@@ -9,6 +9,8 @@ import '../widgets/category_grid.dart';
 import '../widgets/hero_unit_card.dart';
 import '../widgets/promo_carousel.dart';
 import '../widgets/reveal_image.dart';
+import 'booking_flow.dart';
+import 'report_flow.dart';
 
 
 const _chips = [
@@ -118,7 +120,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     child: _QuickAction(
                       image: action.$1,
                       label: action.$2,
-                      onTap: () => _showQuickActionSheet(context, action.$2),
+                      onTap: () => _handleQuickAction(context, action.$2),
                     ),
                   ),
                 ],
@@ -193,6 +195,14 @@ class _HomeScreenState extends State<HomeScreen> {
                 key: ValueKey('$location-${_chips[_chip].$2}-$_loading'),
                 items: locationCategoryItems[location]![_chips[_chip].$2]!,
                 loading: _loading,
+                onItemTap: _chips[_chip].$2 == 'Facilities'
+                    ? (item) => openBookingFlow(
+                          context,
+                          facility: item.title,
+                          image: item.images.first,
+                          subtitle: item.subtitle,
+                        )
+                    : null,
               ),
             ),
           ),
@@ -452,6 +462,69 @@ void _showNotificationsSheet(BuildContext context) {
               ),
               title: Text('Package at the lobby'),
               subtitle: Text('A courier dropped off a package for AD/23.'),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+void _handleQuickAction(BuildContext context, String label) {
+  switch (label) {
+    case 'Report':
+      openReportFlow(context);
+    case 'My Unit':
+      _showMyUnitSheet(context);
+    default:
+      _showQuickActionSheet(context, label);
+  }
+}
+
+/// My Unit gives quick access to the resident's bookings and reports —
+/// the two flows' "my list" views live behind it.
+void _showMyUnitSheet(BuildContext context) {
+  final state = AppScope.of(context);
+  showModalBottomSheet(
+    context: context,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+    ),
+    backgroundColor: Colors.white,
+    builder: (sheetContext) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('My Unit', style: AppText.title3Em),
+            const SizedBox(height: 8),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const HeroIcon(HeroIcons.calendarDays,
+                  size: 22, color: AppColors.teal),
+              title: Text('My Bookings', style: AppText.body),
+              trailing: Text('${state.bookings.length}',
+                  style: AppText.footnoteEm.copyWith(color: AppColors.gray)),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                Navigator.of(context).push(MaterialPageRoute(
+                    builder: (_) => const MyBookingsScreen()));
+              },
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const HeroIcon(HeroIcons.clipboardDocumentList,
+                  size: 22, color: AppColors.teal),
+              title: Text('My Reports', style: AppText.body),
+              trailing: Text('${state.reports.length}',
+                  style: AppText.footnoteEm.copyWith(color: AppColors.gray)),
+              onTap: () {
+                Navigator.pop(sheetContext);
+                Navigator.of(context).push(
+                    MaterialPageRoute(builder: (_) => const MyReportsScreen()));
+              },
             ),
           ],
         ),
