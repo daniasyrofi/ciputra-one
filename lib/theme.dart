@@ -34,6 +34,62 @@ class AppSpace {
   static const xxl = 24.0;
 }
 
+/// Corner-radius scale. One ramp instead of magic numbers (8, 10, 12, 16,
+/// 24, 28) sprinkled across widgets, so shapes stay in a consistent family
+/// and a global "rounder / sharper" retune is a single edit here.
+class AppRadius {
+  AppRadius._();
+
+  static const sm = 10.0;
+  static const md = 14.0;
+  static const lg = 18.0;
+  static const xl = 24.0;
+  static const xxl = 28.0;
+  static const pill = 999.0;
+}
+
+/// Soft, layered elevation. Two low-alpha shadows (a wide ambient plus a
+/// tight contact shadow), cool-tinted rather than pure black, so cards lift
+/// off the surface the way premium apps do, without a hard grey drop shadow.
+class AppShadow {
+  AppShadow._();
+
+  // A cool slate tint reads as depth; pure black reads as a sticker.
+  static const _tint = Color(0xFF101828);
+
+  /// Resting cards and tiles.
+  static final card = [
+    BoxShadow(
+        color: _tint.withValues(alpha: 0.04),
+        blurRadius: 16,
+        offset: const Offset(0, 8)),
+    BoxShadow(
+        color: _tint.withValues(alpha: 0.03),
+        blurRadius: 4,
+        offset: const Offset(0, 2)),
+  ];
+
+  /// Floating actions and anything that reads as lifted above the page.
+  static final raised = [
+    BoxShadow(
+        color: _tint.withValues(alpha: 0.10),
+        blurRadius: 24,
+        offset: const Offset(0, 12)),
+    BoxShadow(
+        color: _tint.withValues(alpha: 0.06),
+        blurRadius: 6,
+        offset: const Offset(0, 3)),
+  ];
+
+  /// Sheets, popovers, and overlays that sit on top of everything.
+  static final overlay = [
+    BoxShadow(
+        color: _tint.withValues(alpha: 0.12),
+        blurRadius: 40,
+        offset: const Offset(0, 20)),
+  ];
+}
+
 /// iOS type ramp per Apple HIG (size / leading / tracking), rendered in
 /// Inter as the closest bundled stand-in for SF Pro. "Emphasized" = w600.
 class AppText {
@@ -71,4 +127,12 @@ class AppText {
       .copyWith(color: AppColors.cardInk);
   static final title2 = _style(22, 28, -0.26, FontWeight.w400);
   static final title2Em = _style(22, 28, -0.26, FontWeight.w600);
+
+  // Display tier: confident, tightly-tracked, bold. Reserved for the few
+  // hero moments (a unit name, a headline number) where the type itself
+  // should carry weight. Tracking tightens as size grows, the way optical
+  // type does, so large text reads as crafted rather than just scaled up.
+  static final title1 = _style(26, 32, -0.4, FontWeight.w700);
+  static final largeTitle = _style(28, 34, -0.42, FontWeight.w700);
+  static final display = _style(32, 38, -0.5, FontWeight.w700);
 }

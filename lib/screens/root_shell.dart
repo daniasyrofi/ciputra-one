@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
 
 import '../app_state.dart';
+import '../motion.dart';
 import '../theme.dart';
 import '../widgets/access_sheet.dart';
 import '../widgets/hero_unit_card.dart';
@@ -137,9 +138,10 @@ class _BottomNav extends StatelessWidget {
           ),
           Align(
             alignment: Alignment.topCenter,
-            child: GestureDetector(
+            child: PressableScale(
               onTap: onAccess,
-              behavior: HitTestBehavior.opaque,
+              haptic: AppHaptic.medium,
+              pressedScale: 0.93,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -150,10 +152,17 @@ class _BottomNav extends StatelessWidget {
                       color: AppColors.navy,
                       shape: BoxShape.circle,
                       boxShadow: [
+                        // Branded navy glow: a colored lift reads richer than
+                        // a neutral drop shadow for a primary action.
                         BoxShadow(
-                          color: AppColors.navy.withValues(alpha: 0.35),
-                          blurRadius: 14,
-                          offset: const Offset(0, 6),
+                          color: AppColors.navy.withValues(alpha: 0.38),
+                          blurRadius: 20,
+                          offset: const Offset(0, 10),
+                        ),
+                        BoxShadow(
+                          color: AppColors.navy.withValues(alpha: 0.20),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
                         ),
                       ],
                     ),
@@ -194,27 +203,61 @@ class _NavItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = active ? AppColors.teal : AppColors.secondary;
     return Expanded(
-      child: GestureDetector(
+      child: PressableScale(
         onTap: onTap,
-        behavior: HitTestBehavior.opaque,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            HeroIcon(
-              icon,
-              style: active ? HeroIconStyle.solid : HeroIconStyle.outline,
-              size: 24,
-              color: color,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              style: (active ? AppText.footnoteEm : AppText.footnote)
-                  .copyWith(color: color, letterSpacing: -0.4),
-            ),
-          ],
+        haptic: AppHaptic.selection,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: TweenAnimationBuilder<double>(
+            // t: 0 = inactive, 1 = active. Driving one value lets the icon
+            // cross-fade (outline to solid), lift (scale), and warm to teal
+            // as one coordinated motion instead of an instant flip.
+            tween: Tween(end: active ? 1.0 : 0.0),
+            duration: AppDuration.base,
+            curve: AppCurve.emphasized,
+            builder: (context, t, _) {
+              final color = Color.lerp(AppColors.secondary, AppColors.teal, t)!;
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: 26,
+                    height: 26,
+                    child: Transform.scale(
+                      scale: 1 + 0.10 * t,
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Opacity(
+                            opacity: 1 - t,
+                            child: HeroIcon(icon, size: 24, color: color),
+                          ),
+                          Opacity(
+                            opacity: t,
+                            child: HeroIcon(icon,
+                                style: HeroIconStyle.solid,
+                                size: 24,
+                                color: color),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    label,
+                    style: AppText.footnote.copyWith(
+                      color: color,
+                      letterSpacing: -0.4,
+                      fontWeight:
+                          FontWeight.lerp(FontWeight.w400, FontWeight.w600, t),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -34,6 +35,19 @@ class _CiputraAppState extends State<CiputraApp> {
           colorScheme: ColorScheme.fromSeed(seedColor: AppColors.teal),
           splashFactory: NoSplash.splashFactory,
           highlightColor: Colors.transparent,
+          // A single refined push/pop everywhere: the iOS parallax slide,
+          // applied on every platform so pages that use the default route
+          // (My Bookings, reports) move with the same polish as the custom
+          // shared-element flights.
+          pageTransitionsTheme: const PageTransitionsTheme(
+            builders: {
+              TargetPlatform.android: CupertinoPageTransitionsBuilder(),
+              TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+              TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+              TargetPlatform.windows: CupertinoPageTransitionsBuilder(),
+              TargetPlatform.linux: CupertinoPageTransitionsBuilder(),
+            },
+          ),
         ),
         builder: (context, child) => Stack(
           children: [

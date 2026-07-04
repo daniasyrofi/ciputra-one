@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
 
 import '../app_state.dart';
+import '../motion.dart';
 import '../screens/root_shell.dart';
 import '../theme.dart';
 import 'access_sheet.dart';
@@ -176,8 +177,8 @@ class _UnitCardsPagerState extends State<UnitCardsPager> {
         if (mounted && _controller != null && _controller!.hasClients) {
           _controller!.animateToPage(
             widget.activeUnit,
-            duration: const Duration(milliseconds: 320),
-            curve: Curves.easeOutCubic,
+            duration: AppDuration.base,
+            curve: AppCurve.emphasized,
           );
         }
       });
@@ -243,9 +244,9 @@ class _UnitCardsPagerState extends State<UnitCardsPager> {
               child: SizedBox(
                 width: cardW,
                 child: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 320),
-                  switchInCurve: Curves.easeOutCubic,
-                  switchOutCurve: Curves.easeInCubic,
+                  duration: AppDuration.base,
+                  switchInCurve: AppCurve.enter,
+                  switchOutCurve: AppCurve.exit,
                   transitionBuilder: (child, animation) => SizeTransition(
                     sizeFactor: animation,
                     alignment: Alignment.topCenter,
@@ -278,15 +279,16 @@ class _UnitCardsPagerState extends State<UnitCardsPager> {
                   children: [
                     for (var i = 0; i < units.length; i++)
                       AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
+                        duration: AppDuration.base,
+                        curve: AppCurve.emphasized,
                         margin: const EdgeInsets.symmetric(horizontal: 2),
-                        width: i == _page ? 12 : 4,
-                        height: 4,
+                        width: i == _page ? 16 : 5,
+                        height: 5,
                         decoration: BoxDecoration(
                           color: i == _page
                               ? AppColors.teal
-                              : AppColors.teal.withValues(alpha: 0.25),
-                          borderRadius: BorderRadius.circular(2),
+                              : AppColors.teal.withValues(alpha: 0.22),
+                          borderRadius: BorderRadius.circular(3),
                         ),
                       ),
                   ],
@@ -309,8 +311,14 @@ class HeroUnitCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(12),
+    return Container(
+      // Container (not a bare ClipRRect) so the card casts a soft shadow and
+      // lifts off the page; children still clip to the rounded corners.
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        boxShadow: AppShadow.card,
+      ),
+      clipBehavior: Clip.antiAlias,
       child: SizedBox(
         height: 220,
         width: double.infinity,
@@ -387,7 +395,7 @@ class HeroUnitCard extends StatelessWidget {
                         children: [
                           Text(
                             unit.title,
-                            style: AppText.title2.copyWith(color: Colors.white),
+                            style: AppText.title1.copyWith(color: Colors.white),
                           ),
                           const SizedBox(height: 4),
                           Text(
@@ -402,22 +410,32 @@ class HeroUnitCard extends StatelessWidget {
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 10, 20, 10),
-                  child: SizedBox(
-                    width: double.infinity,
-                    height: 44,
-                    child: FilledButton.icon(
-                      onPressed: () => showAccessSheet(context, unit),
-                      style: FilledButton.styleFrom(
-                        backgroundColor: AppColors.ink,
-                        shape: const StadiumBorder(),
+                  child: PressableScale(
+                    onTap: () => showAccessSheet(context, unit),
+                    haptic: AppHaptic.medium,
+                    pressedScale: 0.97,
+                    child: Container(
+                      width: double.infinity,
+                      height: 44,
+                      decoration: const BoxDecoration(
+                        color: AppColors.ink,
+                        borderRadius:
+                            BorderRadius.all(Radius.circular(AppRadius.pill)),
                       ),
-                      icon: const HeroIcon(HeroIcons.qrCode,
-                          style: HeroIconStyle.solid,
-                          size: 20,
-                          color: Colors.white),
-                      label: Text(
-                        'Tap to Access',
-                        style: AppText.caption1Em.copyWith(color: Colors.white),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const HeroIcon(HeroIcons.qrCode,
+                              style: HeroIconStyle.solid,
+                              size: 20,
+                              color: Colors.white),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Tap to Access',
+                            style:
+                                AppText.caption1Em.copyWith(color: Colors.white),
+                          ),
+                        ],
                       ),
                     ),
                   ),

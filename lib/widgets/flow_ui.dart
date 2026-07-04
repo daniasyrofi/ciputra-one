@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
 
+import '../motion.dart';
 import '../theme.dart';
 
 /// Numbered step indicator used in the AppBar of multi-step flows.
@@ -17,13 +18,17 @@ class FlowStepBar extends StatelessWidget {
       children: [
         for (var i = 0; i < labels.length; i++) ...[
           if (i > 0)
-            Container(
+            AnimatedContainer(
+              duration: AppDuration.base,
+              curve: AppCurve.enter,
               width: 18,
               height: 1.5,
               margin: const EdgeInsets.symmetric(horizontal: 5),
               color: i <= step ? AppColors.teal : AppColors.line,
             ),
-          Container(
+          AnimatedContainer(
+            duration: AppDuration.base,
+            curve: AppCurve.enter,
             width: 20,
             height: 20,
             alignment: Alignment.center,
@@ -87,6 +92,13 @@ class _FlowSuccessCheckState extends State<FlowSuccessCheck>
     vsync: this,
     duration: const Duration(milliseconds: 400),
   )..forward();
+
+  @override
+  void initState() {
+    super.initState();
+    // The completion moment earns a real haptic; it lands with the check.
+    triggerHaptic(AppHaptic.success);
+  }
 
   @override
   void dispose() {

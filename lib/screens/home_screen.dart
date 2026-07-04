@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
 
 import '../app_state.dart';
+import '../motion.dart';
 import '../theme.dart';
 import '../widgets/category_grid.dart';
 import '../widgets/coming_soon_sheet.dart';
@@ -59,8 +60,8 @@ class _HomeScreenState extends State<HomeScreen> {
     if (_chipScroll.hasClients) {
       _chipScroll.animateTo(
         0,
-        duration: const Duration(milliseconds: 250),
-        curve: Curves.easeOut,
+        duration: AppDuration.quick,
+        curve: AppCurve.enter,
       );
     }
     _loadTimer?.cancel();
@@ -71,6 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _selectChip(int i) {
     if (i == _chip) return;
+    triggerHaptic(AppHaptic.selection);
     setState(() {
       _chip = i;
       _loading = true;
@@ -144,10 +146,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 separatorBuilder: (_, _) => const SizedBox(width: 8),
                 itemBuilder: (_, i) {
                   final active = i == _chip;
-                  return GestureDetector(
+                  return PressableScale(
                     onTap: () => _selectChip(i),
+                    haptic: AppHaptic.none,
                     child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
+                      duration: AppDuration.quick,
+                      curve: AppCurve.enter,
                       padding: const EdgeInsets.fromLTRB(12, 0, 16, 0),
                       decoration: BoxDecoration(
                         color: active ? AppColors.teal : AppColors.surface,
@@ -191,7 +195,19 @@ class _HomeScreenState extends State<HomeScreen> {
           Padding(
             padding: EdgeInsets.symmetric(horizontal: gutter, vertical: 10),
             child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 300),
+              duration: AppDuration.base,
+              switchInCurve: AppCurve.enter,
+              switchOutCurve: AppCurve.exit,
+              transitionBuilder: (child, animation) => FadeTransition(
+                opacity: animation,
+                child: SlideTransition(
+                  position: Tween(
+                    begin: const Offset(0, 0.03),
+                    end: Offset.zero,
+                  ).animate(animation),
+                  child: child,
+                ),
+              ),
               child: CategoryGrid(
                 key: ValueKey('$location-${_chips[_chip].$2}-$_loading'),
                 items: locationCategoryItems[location]![_chips[_chip].$2]!,
@@ -230,7 +246,7 @@ class _HomeHeader extends StatelessWidget {
 
     return Row(
       children: [
-        GestureDetector(
+        PressableScale(
           onTap: () => _showProfileSheet(context),
           child: Container(
             width: 40,
@@ -248,10 +264,10 @@ class _HomeHeader extends StatelessWidget {
           ),
         ),
         Expanded(
-          child: GestureDetector(
+          child: PressableScale(
             onTap: () =>
                 _showLocationSheet(context, onChanged: onLocationChanged),
-            behavior: HitTestBehavior.opaque,
+            pressedScale: 0.98,
             child: Column(
               children: [
                 Text('CURRENT LOCATION', style: AppText.caption1),
@@ -273,7 +289,7 @@ class _HomeHeader extends StatelessWidget {
             ),
           ),
         ),
-        GestureDetector(
+        PressableScale(
           onTap: () => _showNotificationsSheet(context),
           child: SizedBox(
             width: 44,
@@ -341,14 +357,16 @@ class _QuickAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return PressableScale(
       onTap: onTap,
+      haptic: AppHaptic.selection,
       child: Container(
         height: 84,
         padding: const EdgeInsets.symmetric(vertical: 10),
         decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(12),
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          boxShadow: AppShadow.card,
         ),
         child: Column(
           children: [
@@ -392,6 +410,7 @@ void _showLocationSheet(BuildContext context,
                 contentPadding: EdgeInsets.zero,
                 onTap: () {
                   final changed = i != currentIndex;
+                  if (changed) triggerHaptic(AppHaptic.selection);
                   state.setActiveTownship(i);
                   Navigator.pop(sheetContext);
                   if (changed) onChanged();
