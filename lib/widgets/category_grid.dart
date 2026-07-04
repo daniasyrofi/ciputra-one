@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:heroicons/heroicons.dart';
 
 import '../app_state.dart';
+import '../motion.dart';
 import '../theme.dart';
 import 'hero_morph.dart';
 import 'reveal_image.dart';
@@ -765,13 +766,14 @@ class _GalleryCardState extends State<_GalleryCard> {
                   Positioned(
                     top: 2,
                     right: 2,
-                    child: GestureDetector(
+                    child: PressableScale(
                       onTap: () => state.toggleSaved(item.title),
-                      behavior: HitTestBehavior.opaque,
+                      haptic: AppHaptic.selection,
+                      pressedScale: 0.88,
                       child: Padding(
                         padding: const EdgeInsets.all(8),
                         child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 180),
+                          duration: AppDuration.quick,
                           width: 28,
                           height: 28,
                           decoration: BoxDecoration(
@@ -860,7 +862,7 @@ class _FeaturedCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final image = RevealImage(item.images.first);
 
-    return GestureDetector(
+    return PressableScale(
       onTap: () => onTap != null
           ? onTap!(item)
           : ScaffoldMessenger.of(context).showSnackBar(
