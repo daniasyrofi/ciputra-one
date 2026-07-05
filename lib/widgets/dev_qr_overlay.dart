@@ -8,10 +8,16 @@ import '../theme.dart';
 /// Dev-only floating QR (bottom-right, web only): scan to open the running
 /// prototype on a phone. LAN_URL is injected via --dart-define; falls back
 /// to the current address so it still works when opened via the LAN IP.
+///
+/// HIDE_DEV_QR opts a specific build out entirely (e.g. a build embedded on
+/// a public marketing page, where a QR code and LAN address are meaningless
+/// to a visitor). Defaults to false so every existing build/launch command
+/// keeps showing the overlay exactly as before.
 class DevQrOverlay extends StatefulWidget {
   const DevQrOverlay({super.key});
 
   static const _lanUrl = String.fromEnvironment('LAN_URL');
+  static const _hidden = bool.fromEnvironment('HIDE_DEV_QR');
 
   @override
   State<DevQrOverlay> createState() => _DevQrOverlayState();
@@ -22,11 +28,17 @@ class _DevQrOverlayState extends State<DevQrOverlay> {
 
   @override
   Widget build(BuildContext context) {
-    if (!kIsWeb || !_visible) return const SizedBox.shrink();
+    if (!kIsWeb || DevQrOverlay._hidden || !_visible) {
+      return const SizedBox.shrink();
+    }
 
-    final url = DevQrOverlay._lanUrl.isNotEmpty
+    final baseUrl = DevQrOverlay._lanUrl.isNotEmpty
         ? DevQrOverlay._lanUrl
         : Uri.base.toString();
+    final baseUri = Uri.parse(baseUrl);
+    final url = baseUri
+        .replace(queryParameters: {...baseUri.queryParameters, 'app': '1'})
+        .toString();
 
     return Positioned(
       right: 12,
@@ -63,8 +75,11 @@ class _DevQrOverlayState extends State<DevQrOverlay> {
                     behavior: HitTestBehavior.opaque,
                     child: const Padding(
                       padding: EdgeInsets.all(4),
-                      child: HeroIcon(HeroIcons.xMark,
-                          size: 14, color: AppColors.gray),
+                      child: HeroIcon(
+                        HeroIcons.xMark,
+                        size: 14,
+                        color: AppColors.gray,
+                      ),
                     ),
                   ),
                 ],
