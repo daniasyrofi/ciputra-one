@@ -15,12 +15,24 @@ class _Banner {
 }
 
 const _banners = [
-  _Banner('assets/images/banner_smart_living.png', AppColors.teal,
-      'Smart Living\nStarts Here', 'Access your home and\nfacilities in one app.'),
-  _Banner('assets/images/banner_discover.png', AppColors.navy,
-      'Discover More\nAround You', 'Nearby places and\nlatest promos.'),
-  _Banner('assets/images/property_3.png', AppColors.deepTeal,
-      'Connected to\nWhat Matters', 'Your home and\nsurroundings.'),
+  _Banner(
+    'assets/images/new_park_avenue_smart_living.webp',
+    AppColors.teal,
+    'Smart Living\nStarts Here',
+    'Access your home and\nfacilities in one app.',
+  ),
+  _Banner(
+    'assets/images/new_park_avenue_discover.webp',
+    AppColors.navy,
+    'Discover More\nAround You',
+    'Nearby places and\nlatest promos.',
+  ),
+  _Banner(
+    'assets/images/new_park_avenue_connected.webp',
+    AppColors.deepTeal,
+    'Connected to\nWhat Matters',
+    'Your home and\nsurroundings.',
+  ),
 ];
 
 /// Auto-advancing promo banner carousel with page dots.
@@ -86,8 +98,9 @@ class _PromoCarouselState extends State<PromoCarousel> {
                     width: 4,
                     height: 4,
                     decoration: BoxDecoration(
-                      color: Colors.white
-                          .withValues(alpha: i == _page ? 1 : 0.3),
+                      color: Colors.white.withValues(
+                        alpha: i == _page ? 1 : 0.3,
+                      ),
                       shape: BoxShape.circle,
                     ),
                   ),

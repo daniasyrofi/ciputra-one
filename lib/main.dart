@@ -1,5 +1,7 @@
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart' show debugPaintBaselinesEnabled;
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 
 import 'app_state.dart';
@@ -8,7 +10,36 @@ import 'theme.dart';
 import 'widgets/dev_qr_overlay.dart';
 
 void main() {
+  WidgetsFlutterBinding.ensureInitialized();
+  _disableDebugBaselines();
   runApp(const CiputraApp());
+}
+
+void _disableDebugBaselines() {
+  debugPaintBaselinesEnabled = false;
+  SchedulerBinding.instance.addPostFrameCallback((_) {
+    debugPaintBaselinesEnabled = false;
+  });
+}
+
+class _DebugPaintGuardObserver extends NavigatorObserver {
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _disableDebugBaselines();
+    super.didPush(route, previousRoute);
+  }
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    _disableDebugBaselines();
+    super.didReplace(newRoute: newRoute, oldRoute: oldRoute);
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    _disableDebugBaselines();
+    super.didPop(route, previousRoute);
+  }
 }
 
 class CiputraApp extends StatefulWidget {
@@ -20,6 +51,7 @@ class CiputraApp extends StatefulWidget {
 
 class _CiputraAppState extends State<CiputraApp> {
   final AppState _state = AppState();
+  final NavigatorObserver _debugPaintGuard = _DebugPaintGuardObserver();
 
   @override
   Widget build(BuildContext context) {
@@ -28,6 +60,7 @@ class _CiputraAppState extends State<CiputraApp> {
       child: MaterialApp(
         title: 'Ciputra One',
         debugShowCheckedModeBanner: false,
+        navigatorObservers: [_debugPaintGuard],
         theme: ThemeData(
           useMaterial3: true,
           fontFamily: 'SF Pro Text',
@@ -49,11 +82,35 @@ class _CiputraAppState extends State<CiputraApp> {
             },
           ),
         ),
-        builder: (context, child) => Stack(
-          children: [
-            ?child,
-            const DevQrOverlay(),
-          ],
+        builder: (context, child) => LayoutBuilder(
+          builder: (context, constraints) {
+            const maxPhoneWidth = 480.0;
+            final usePhoneFrame = constraints.maxWidth > maxPhoneWidth;
+
+            return ColoredBox(
+              color: usePhoneFrame ? const Color(0xFFF0F2F1) : Colors.white,
+              child: Stack(
+                children: [
+                  Align(
+                    alignment: Alignment.topCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: maxPhoneWidth,
+                      ),
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          boxShadow: usePhoneFrame ? AppShadow.raised : null,
+                        ),
+                        child: child,
+                      ),
+                    ),
+                  ),
+                  const DevQrOverlay(),
+                ],
+              ),
+            );
+          },
         ),
         home: const AnnotatedRegion<SystemUiOverlayStyle>(
           value: SystemUiOverlayStyle.dark,

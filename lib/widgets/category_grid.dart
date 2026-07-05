@@ -37,14 +37,13 @@ class CategoryItem {
 }
 
 /// Real content per Ciputra township (researched Jul 2026).
-const locationCategoryItems =
-    <String, Map<String, List<CategoryItem>>>{
+const locationCategoryItems = <String, Map<String, List<CategoryItem>>>{
   'Citra Sentul Raya': {
     'Activity': [
       CategoryItem(
         images: [
-          'assets/images/banner_smart_living.png',
-          'assets/images/banner_discover.png',
+          'assets/images/content/citra_sentul/morning-yoga-1.webp',
+          'assets/images/content/citra_sentul/morning-yoga-2.webp',
         ],
         title: 'Morning Yoga at Eco Club',
         subtitle: 'Today 07:00 · Eco Club',
@@ -52,24 +51,24 @@ const locationCategoryItems =
       ),
       CategoryItem(
         images: [
-          'assets/images/property_3.png',
-          'assets/images/banner_smart_living.png',
+          'assets/images/content/citra_sentul/kids-art-workshop-1.webp',
+          'assets/images/content/citra_sentul/kids-art-workshop-2.webp',
         ],
         title: 'Kids Art Workshop',
         subtitle: 'Sat 10:00 · Amphitheater Park',
       ),
       CategoryItem(
         images: [
-          'assets/images/property_1.png',
-          'assets/images/property_2.png',
+          'assets/images/content/citra_sentul/evening-badminton-1.webp',
+          'assets/images/content/citra_sentul/evening-badminton-2.webp',
         ],
         title: 'Evening Badminton Session',
         subtitle: 'Today 19:00 · Sport Center',
       ),
       CategoryItem(
         images: [
-          'assets/images/property_2.png',
-          'assets/images/property_1.png',
+          'assets/images/content/citra_sentul/sunday-fun-run-1.webp',
+          'assets/images/content/citra_sentul/sunday-fun-run-2.webp',
         ],
         title: 'Sunday Fun Run 5K',
         subtitle: 'Sun 06:00 · River Park Boulevard',
@@ -78,8 +77,8 @@ const locationCategoryItems =
     'Facilities': [
       CategoryItem(
         images: [
-          'assets/images/banner_discover.png',
-          'assets/images/banner_smart_living.png',
+          'assets/images/content/citra_sentul/eco-club-pool-1.webp',
+          'assets/images/content/citra_sentul/eco-club-pool-2.webp',
         ],
         title: 'Eco Club Swimming Pool',
         subtitle: '06:00–21:00 · Eco Club',
@@ -87,8 +86,8 @@ const locationCategoryItems =
       ),
       CategoryItem(
         images: [
-          'assets/images/banner_smart_living.png',
-          'assets/images/property_3.png',
+          'assets/images/content/citra_sentul/gym-fitness-center-1.webp',
+          'assets/images/content/citra_sentul/gym-fitness-center-2.webp',
         ],
         title: 'Gym & Fitness Center',
         subtitle: '05:30–22:00 · Eco Club',
@@ -96,16 +95,16 @@ const locationCategoryItems =
       ),
       CategoryItem(
         images: [
-          'assets/images/property_2.png',
-          'assets/images/property_1.png',
+          'assets/images/content/citra_sentul/amphitheater-sport-center-1.webp',
+          'assets/images/content/citra_sentul/amphitheater-sport-center-2.webp',
         ],
         title: 'Amphitheater & Sport Center',
         subtitle: 'By reservation · Slot 14:00',
       ),
       CategoryItem(
         images: [
-          'assets/images/property_1.png',
-          'assets/images/banner_discover.png',
+          'assets/images/content/citra_sentul/jogging-track-parks-1.webp',
+          'assets/images/content/citra_sentul/jogging-track-parks-2.webp',
         ],
         title: 'Jogging Track & Parks',
         subtitle: 'Open 24 hours · River Park',
@@ -114,32 +113,32 @@ const locationCategoryItems =
     'Events': [
       CategoryItem(
         images: [
-          'assets/images/property_1.png',
-          'assets/images/banner_discover.png',
+          'assets/images/content/citra_sentul/weekend-community-market-1.webp',
+          'assets/images/content/citra_sentul/weekend-community-market-2.webp',
         ],
         title: 'Weekend Community Market',
         subtitle: 'Sat 09 Aug · Amphitheater Park',
       ),
       CategoryItem(
         images: [
-          'assets/images/banner_discover.png',
-          'assets/images/property_3.png',
+          'assets/images/content/citra_sentul/sunset-cinema-1.webp',
+          'assets/images/content/citra_sentul/sunset-cinema-2.webp',
         ],
         title: 'Sunset Cinema on the Lawn',
         subtitle: 'Fri 15 Aug 19:00 · Eco Club Lawn',
       ),
       CategoryItem(
         images: [
-          'assets/images/property_3.png',
-          'assets/images/property_1.png',
+          'assets/images/content/citra_sentul/independence-day-1.webp',
+          'assets/images/content/citra_sentul/independence-day-2.webp',
         ],
         title: 'Independence Day Celebration',
         subtitle: 'Sun 17 Aug 07:00 · Amphitheater',
       ),
       CategoryItem(
         images: [
-          'assets/images/property_2.png',
-          'assets/images/banner_smart_living.png',
+          'assets/images/content/citra_sentul/sentul-trail-walk-1.webp',
+          'assets/images/content/citra_sentul/sentul-trail-walk-2.webp',
         ],
         title: 'Sentul Trail Walk',
         subtitle: 'Sat 23 Aug 06:30 · Gunung Pancar',
@@ -148,31 +147,29 @@ const locationCategoryItems =
     'Nearby': [
       CategoryItem(
         images: [
-          'assets/images/property_2.png',
-          'assets/images/banner_smart_living.png',
+          'assets/images/content/citra_sentul/aeon-mall-1.webp',
+          'assets/images/content/citra_sentul/aeon-mall-2.webp',
         ],
         title: 'AEON Mall Sentul City',
         subtitle: '7 min · Open until 22:00',
       ),
       CategoryItem(
-        images: [
-          'assets/images/property_1.png',
-        ],
+        images: ['assets/images/content/citra_sentul/rs-emc-sentul.webp'],
         title: 'RS EMC Sentul',
         subtitle: '7 min · Open 24 hours',
       ),
       CategoryItem(
         images: [
-          'assets/images/property_3.png',
-          'assets/images/property_1.png',
+          'assets/images/content/citra_sentul/sentul-circuit-1.webp',
+          'assets/images/content/citra_sentul/sentul-circuit-2.webp',
         ],
         title: 'Sirkuit Internasional Sentul',
         subtitle: '3 min · Event days only',
       ),
       CategoryItem(
         images: [
-          'assets/images/banner_discover.png',
-          'assets/images/property_2.png',
+          'assets/images/content/citra_sentul/jungleland-1.webp',
+          'assets/images/content/citra_sentul/jungleland-2.webp',
         ],
         title: 'Jungleland Adventure Park',
         subtitle: '15 min · Open until 17:00',
@@ -180,27 +177,22 @@ const locationCategoryItems =
     ],
     'Offers': [
       CategoryItem(
-        images: [
-          'assets/images/banner_smart_living.png',
-          'assets/images/banner_discover.png',
-        ],
+        images: ['assets/images/content/citra_sentul/weekend-brunch.webp'],
         title: '20% Off Weekend Brunch',
         subtitle: 'Eco Club Café · until 31 Aug',
         badge: '20% OFF',
         featured: true,
       ),
       CategoryItem(
-        images: [
-          'assets/images/property_2.png',
-        ],
+        images: ['assets/images/content/citra_sentul/free-parking.webp'],
         title: 'Free Parking for 2 Hours',
         subtitle: 'AEON Mall Sentul · today only',
         badge: 'Today only',
       ),
       CategoryItem(
         images: [
-          'assets/images/banner_discover.png',
-          'assets/images/banner_smart_living.png',
+          'assets/images/content/citra_sentul/jungleland-b1g1-1.webp',
+          'assets/images/content/citra_sentul/jungleland-b1g1-2.webp',
         ],
         title: 'Buy 1 Get 1 Ticket',
         subtitle: 'Jungleland · until Sunday',
@@ -208,8 +200,8 @@ const locationCategoryItems =
       ),
       CategoryItem(
         images: [
-          'assets/images/banner_smart_living.png',
-          'assets/images/property_3.png',
+          'assets/images/content/citra_sentul/free-gym-trial-1.webp',
+          'assets/images/content/citra_sentul/free-gym-trial-2.webp',
         ],
         title: 'Free Gym Trial Class',
         subtitle: 'Eco Club Fitness · this week',
@@ -272,9 +264,7 @@ const locationCategoryItems =
         subtitle: 'Open 24 hours · Main Loop',
       ),
       CategoryItem(
-        images: [
-          'assets/images/property_2.png',
-        ],
+        images: ['assets/images/property_2.png'],
         title: 'Basketball Court',
         subtitle: 'Near Clubhouse',
         badge: 'Coming soon',
@@ -332,9 +322,7 @@ const locationCategoryItems =
         subtitle: '12 min · Open until 22:00',
       ),
       CategoryItem(
-        images: [
-          'assets/images/property_1.png',
-        ],
+        images: ['assets/images/property_1.png'],
         title: 'LRT Harjamukti Station',
         subtitle: '10 min · First train 05:30',
       ),
@@ -367,9 +355,7 @@ const locationCategoryItems =
         featured: true,
       ),
       CategoryItem(
-        images: [
-          'assets/images/property_1.png',
-        ],
+        images: ['assets/images/property_1.png'],
         title: 'Free Shuttle to LRT',
         subtitle: 'CBD → Harjamukti · weekdays',
         badge: 'FREE',
@@ -397,10 +383,7 @@ const locationCategoryItems =
   'CitraLand Surabaya': {
     'Activity': [
       CategoryItem(
-        images: [
-          'assets/images/sby_golf.jpg',
-          'assets/images/property_1.png',
-        ],
+        images: ['assets/images/sby_golf.jpg', 'assets/images/property_1.png'],
         title: 'Sunrise Golf Session',
         subtitle: 'Today 06:00 · Ciputra Golf',
         badge: '4 tee times left',
@@ -432,10 +415,7 @@ const locationCategoryItems =
     ],
     'Facilities': [
       CategoryItem(
-        images: [
-          'assets/images/sby_golf.jpg',
-          'assets/images/property_1.png',
-        ],
+        images: ['assets/images/sby_golf.jpg', 'assets/images/property_1.png'],
         title: 'Ciputra Golf, Club & Resto',
         subtitle: '06:00–18:00 · Bukit Golf',
         badge: 'Available now',
@@ -510,9 +490,7 @@ const locationCategoryItems =
         subtitle: '11 min · Open until 22:00',
       ),
       CategoryItem(
-        images: [
-          'assets/images/property_1.png',
-        ],
+        images: ['assets/images/property_1.png'],
         title: 'National Hospital',
         subtitle: '9 min · Open 24 hours',
       ),
@@ -545,9 +523,7 @@ const locationCategoryItems =
         featured: true,
       ),
       CategoryItem(
-        images: [
-          'assets/images/banner_discover.png',
-        ],
+        images: ['assets/images/banner_discover.png'],
         title: 'Buy 1 Get 1 Bubble Tea',
         subtitle: 'G-Walk tenant · until Sunday',
         badge: 'B1G1',
@@ -780,7 +756,9 @@ class _GalleryCardState extends State<_GalleryCard> {
                       left: 10,
                       child: Container(
                         padding: const EdgeInsets.symmetric(
-                            horizontal: 10, vertical: 5),
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(999),
@@ -838,18 +816,17 @@ class _GalleryCardState extends State<_GalleryCard> {
                         children: [
                           for (var i = 0; i < item.images.length; i++)
                             Container(
-                              margin:
-                                  const EdgeInsets.symmetric(horizontal: 2),
+                              margin: const EdgeInsets.symmetric(horizontal: 2),
                               width: 5,
                               height: 5,
                               decoration: BoxDecoration(
                                 color: Colors.white.withValues(
-                                    alpha: i == _page ? 1 : 0.45),
+                                  alpha: i == _page ? 1 : 0.45,
+                                ),
                                 shape: BoxShape.circle,
                                 boxShadow: [
                                   BoxShadow(
-                                    color:
-                                        Colors.black.withValues(alpha: 0.25),
+                                    color: Colors.black.withValues(alpha: 0.25),
                                     blurRadius: 2,
                                   ),
                                 ],
@@ -934,7 +911,9 @@ class _FeaturedCard extends StatelessWidget {
                   left: 12,
                   child: Container(
                     padding: const EdgeInsets.symmetric(
-                        horizontal: 10, vertical: 5),
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
                       color: Colors.white,
                       borderRadius: BorderRadius.circular(999),
@@ -958,8 +937,9 @@ class _FeaturedCard extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       item.subtitle,
-                      style: AppText.footnote
-                          .copyWith(color: Colors.white.withValues(alpha: 0.85)),
+                      style: AppText.footnote.copyWith(
+                        color: Colors.white.withValues(alpha: 0.85),
+                      ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -979,9 +959,7 @@ class _SkeletonBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const _Pulse(
-      child: _Bone(height: 150, radius: 16),
-    );
+    return const _Pulse(child: _Bone(height: 150, radius: 16));
   }
 }
 
@@ -1050,9 +1028,10 @@ class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
   @override
   Widget build(BuildContext context) {
     return FadeTransition(
-      opacity: Tween(begin: 1.0, end: 0.45).animate(
-        CurvedAnimation(parent: _controller, curve: Curves.easeInOut),
-      ),
+      opacity: Tween(
+        begin: 1.0,
+        end: 0.45,
+      ).animate(CurvedAnimation(parent: _controller, curve: Curves.easeInOut)),
       child: widget.child,
     );
   }

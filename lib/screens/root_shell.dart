@@ -120,10 +120,12 @@ class _BottomNav extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const raise = 18.0;
+    const raise = 22.0;
+    const itemAreaHeight = 70.0;
     return SizedBox(
       height: navHeight + raise,
       child: Stack(
+        clipBehavior: Clip.none,
         children: [
           Positioned(
             left: 0,
@@ -131,95 +133,115 @@ class _BottomNav extends StatelessWidget {
             top: raise,
             bottom: 0,
             child: Container(
-              decoration: const BoxDecoration(
+              decoration: BoxDecoration(
                 color: Colors.white,
-                border: Border(top: BorderSide(color: AppColors.line)),
+                borderRadius: const BorderRadius.vertical(
+                  top: Radius.circular(24),
+                ),
+                border: const Border(top: BorderSide(color: AppColors.line)),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.ink.withValues(alpha: 0.06),
+                    blurRadius: 20,
+                    offset: const Offset(0, -6),
+                  ),
+                ],
               ),
             ),
           ),
           Positioned(
-            left: 10,
-            right: 10,
-            top: raise + 8,
+            left: 4,
+            right: 4,
+            top: 0,
+            height: raise + itemAreaHeight,
             child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 _NavItem(
                   icon: HeroIcons.homeModern,
                   label: 'Home',
                   active: current == 0,
+                  topPadding: raise + 12,
                   onTap: () => onSelect(0),
                 ),
                 _NavItem(
                   icon: HeroIcons.globeAlt,
                   label: 'Explore',
                   active: current == 1,
+                  topPadding: raise + 12,
                   onTap: () => onSelect(1),
                 ),
-                const Expanded(child: SizedBox()),
+                _AccessNavItem(onTap: onAccess),
                 _NavItem(
                   icon: HeroIcons.documentText,
                   label: 'Bills',
                   active: current == 2,
+                  topPadding: raise + 12,
                   onTap: () => onSelect(2),
                 ),
                 _NavItem(
                   icon: HeroIcons.chatBubbleBottomCenterText,
                   label: 'Inbox',
                   active: current == 3,
+                  topPadding: raise + 12,
                   onTap: () => onSelect(3),
                 ),
               ],
             ),
           ),
-          Align(
-            alignment: Alignment.topCenter,
-            child: PressableScale(
-              onTap: onAccess,
-              haptic: AppHaptic.medium,
-              pressedScale: 0.93,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 64,
-                    height: 64,
-                    decoration: BoxDecoration(
-                      color: AppColors.navy,
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        // Branded navy glow: a colored lift reads richer than
-                        // a neutral drop shadow for a primary action.
-                        BoxShadow(
-                          color: AppColors.navy.withValues(alpha: 0.38),
-                          blurRadius: 20,
-                          offset: const Offset(0, 10),
-                        ),
-                        BoxShadow(
-                          color: AppColors.navy.withValues(alpha: 0.20),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                    child: const Center(
-                      child: HeroIcon(
-                        HeroIcons.qrCode,
-                        style: HeroIconStyle.solid,
-                        size: 26,
-                        color: Colors.white,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    'Access',
-                    style: AppText.subheadEm.copyWith(color: AppColors.navy),
+        ],
+      ),
+    );
+  }
+}
+
+class _AccessNavItem extends StatelessWidget {
+  const _AccessNavItem({required this.onTap});
+
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: PressableScale(
+        onTap: onTap,
+        haptic: AppHaptic.medium,
+        pressedScale: 0.93,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              width: 58,
+              height: 58,
+              decoration: BoxDecoration(
+                color: AppColors.navy,
+                shape: BoxShape.circle,
+                border: Border.all(color: Colors.white, width: 3),
+                boxShadow: [
+                  BoxShadow(
+                    color: AppColors.navy.withValues(alpha: 0.30),
+                    blurRadius: 18,
+                    offset: const Offset(0, 8),
                   ),
                 ],
               ),
+              child: const Center(
+                child: HeroIcon(
+                  HeroIcons.qrCode,
+                  style: HeroIconStyle.solid,
+                  size: 25,
+                  color: Colors.white,
+                ),
+              ),
             ),
-          ),
-        ],
+            const SizedBox(height: 6),
+            Text(
+              'Access',
+              maxLines: 1,
+              style: AppText.footnoteEm.copyWith(color: AppColors.navy),
+            ),
+          ],
+        ),
       ),
     );
   }
@@ -230,12 +252,14 @@ class _NavItem extends StatelessWidget {
     required this.icon,
     required this.label,
     required this.active,
+    required this.topPadding,
     required this.onTap,
   });
 
   final HeroIcons icon;
   final String label;
   final bool active;
+  final double topPadding;
   final VoidCallback onTap;
 
   @override
@@ -245,7 +269,7 @@ class _NavItem extends StatelessWidget {
         onTap: onTap,
         haptic: AppHaptic.selection,
         child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 6),
+          padding: EdgeInsets.only(top: topPadding),
           child: TweenAnimationBuilder<double>(
             // t: 0 = inactive, 1 = active. Driving one value lets the icon
             // cross-fade (outline to solid), lift (scale), and warm to teal
@@ -286,6 +310,7 @@ class _NavItem extends StatelessWidget {
                   const SizedBox(height: 4),
                   Text(
                     label,
+                    maxLines: 1,
                     style: AppText.footnote.copyWith(
                       color: color,
                       letterSpacing: -0.4,

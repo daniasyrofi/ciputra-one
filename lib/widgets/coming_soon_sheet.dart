@@ -95,8 +95,10 @@ Future<void> showComingSoonSheet(BuildContext context, String feature) {
     barrierDismissible: true,
     barrierColor: Colors.black.withValues(alpha: 0.45),
     transitionDuration: const Duration(milliseconds: 380),
-    pageBuilder: (dialogContext, _, _) =>
-        _FloatingCard(feature: feature, info: info),
+    pageBuilder: (dialogContext, _, _) => Material(
+      type: MaterialType.transparency,
+      child: _FloatingCard(feature: feature, info: info),
+    ),
     transitionBuilder: (dialogContext, animation, _, child) {
       final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
       return FadeTransition(

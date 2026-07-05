@@ -24,6 +24,7 @@ flutter:
 
   assets:
     - assets/images/
+    - assets/images/content/citra_sentul/
 
   fonts:
     # SF Pro, subset to Latin + figures (tnum kept for tabular amounts).

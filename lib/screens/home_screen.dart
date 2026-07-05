@@ -236,7 +236,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ? (item) => openBookingFlow(
                             context,
                             facility: item.title,
-                            image: item.images.first,
+                            images: item.images,
                             subtitle: item.subtitle,
                           )
                         : (item) => showComingSoonSheet(context, item.title),
@@ -483,68 +483,299 @@ void _showNotificationsSheet(BuildContext context) {
   final state = AppScope.of(context);
   state.readNotifications();
 
-  showModalBottomSheet(
+  showModalBottomSheet<void>(
     context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
     shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+      borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
     ),
     backgroundColor: Colors.white,
-    builder: (_) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text('Notifications', style: AppText.title3Em),
-            const SizedBox(height: 8),
-            if (state.billPaid)
-              const ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: CircleAvatar(
-                  backgroundColor: AppColors.greenSoft,
-                  child: HeroIcon(
-                    HeroIcons.checkCircle,
-                    style: HeroIconStyle.solid,
-                    size: 20,
-                    color: AppColors.green,
-                  ),
-                ),
-                title: Text('Payment received'),
-                subtitle: Text('IPL Maintenance July is settled. Thank you!'),
-              )
-            else
-              const ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: CircleAvatar(
-                  backgroundColor: AppColors.heroSurface,
-                  child: HeroIcon(
-                    HeroIcons.documentText,
-                    size: 20,
-                    color: AppColors.teal,
-                  ),
-                ),
-                title: Text('IPL bill is due soon'),
-                subtitle: Text('Pay before 10 Jul to avoid late fees.'),
-              ),
-            const ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: CircleAvatar(
-                backgroundColor: AppColors.heroSurface,
-                child: HeroIcon(
-                  HeroIcons.archiveBox,
-                  size: 20,
-                  color: AppColors.teal,
-                ),
-              ),
-              title: Text('Package at the lobby'),
-              subtitle: Text('A courier dropped off a package for AD/23.'),
+    builder: (sheetContext) => _NotificationsSheet(
+      billPaid: state.billPaid,
+      onAction: (message) {
+        Navigator.pop(sheetContext);
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: Text(message),
+              behavior: SnackBarBehavior.floating,
+              backgroundColor: AppColors.teal,
             ),
+          );
+      },
+    ),
+  );
+}
+
+class _NotificationsSheet extends StatefulWidget {
+  const _NotificationsSheet({required this.billPaid, required this.onAction});
+
+  final bool billPaid;
+  final ValueChanged<String> onAction;
+
+  @override
+  State<_NotificationsSheet> createState() => _NotificationsSheetState();
+}
+
+class _NotificationsSheetState extends State<_NotificationsSheet> {
+  bool _allRead = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final today = [
+      (
+        widget.billPaid ? HeroIcons.checkCircle : HeroIcons.documentText,
+        widget.billPaid ? 'Payment received' : 'IPL bill is due soon',
+        widget.billPaid
+            ? 'IPL Maintenance July is settled. Thank you!'
+            : 'Pay before 10 Jul to avoid late fees.',
+        widget.billPaid ? null : 'View bill',
+      ),
+      (
+        HeroIcons.archiveBox,
+        'Your package has arrived',
+        'A package for AD/23 is waiting at the Main Gate security desk.',
+        'Pickup details',
+      ),
+      (
+        HeroIcons.wrenchScrewdriver,
+        'Technician visit confirmed',
+        'Air conditioner inspection is scheduled today at 14:00–16:00.',
+        null,
+      ),
+    ];
+    const earlier = [
+      (
+        HeroIcons.shieldCheck,
+        'Guest access completed',
+        'Rani checked out through the Main Gate at 18:42.',
+        null,
+      ),
+      (
+        HeroIcons.megaphone,
+        'Water maintenance notice',
+        'Water service will pause on Saturday from 09:00–11:00.',
+        null,
+      ),
+    ];
+
+    return SafeArea(
+      top: false,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxHeight: MediaQuery.sizeOf(context).height * 0.82,
+        ),
+        child: CustomScrollView(
+          shrinkWrap: true,
+          physics: const BouncingScrollPhysics(),
+          slivers: [
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
+              sliver: SliverToBoxAdapter(
+                child: _NotificationSheetHeader(
+                  allRead: _allRead,
+                  onMarkAllRead: () => setState(() => _allRead = true),
+                ),
+              ),
+            ),
+            _NotificationGroup(
+              label: 'Today',
+              notifications: today,
+              allRead: _allRead,
+              onAction: widget.onAction,
+            ),
+            _NotificationGroup(
+              label: 'Earlier',
+              notifications: earlier,
+              allRead: true,
+              onAction: widget.onAction,
+            ),
+            const SliverToBoxAdapter(child: SizedBox(height: 12)),
           ],
         ),
       ),
-    ),
-  );
+    );
+  }
+}
+
+class _NotificationSheetHeader extends StatelessWidget {
+  const _NotificationSheetHeader({
+    required this.allRead,
+    required this.onMarkAllRead,
+  });
+
+  final bool allRead;
+  final VoidCallback onMarkAllRead;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(child: Text('Notifications', style: AppText.title1)),
+        TextButton(
+          onPressed: allRead ? null : onMarkAllRead,
+          style: TextButton.styleFrom(
+            foregroundColor: AppColors.teal,
+            disabledForegroundColor: AppColors.gray,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+          ),
+          child: Text(
+            allRead ? 'All read' : 'Mark all read',
+            style: AppText.footnoteEm.copyWith(
+              color: allRead ? AppColors.gray : AppColors.teal,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _NotificationGroup extends StatelessWidget {
+  const _NotificationGroup({
+    required this.label,
+    required this.notifications,
+    required this.allRead,
+    required this.onAction,
+  });
+
+  final String label;
+  final List<(HeroIcons, String, String, String?)> notifications;
+  final bool allRead;
+  final ValueChanged<String> onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverPadding(
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+      sliver: SliverList.separated(
+        itemCount: notifications.length + 1,
+        separatorBuilder: (_, index) => SizedBox(height: index == 0 ? 10 : 8),
+        itemBuilder: (context, index) {
+          if (index == 0) {
+            return Text(
+              label,
+              style: AppText.subheadEm.copyWith(color: AppColors.cardInk),
+            );
+          }
+
+          final item = notifications[index - 1];
+          return _LightNotificationCard(
+            icon: item.$1,
+            title: item.$2,
+            message: item.$3,
+            actionLabel: item.$4,
+            unread: !allRead && index > 1,
+            onAction: () => onAction(item.$2),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _LightNotificationCard extends StatelessWidget {
+  const _LightNotificationCard({
+    required this.icon,
+    required this.title,
+    required this.message,
+    required this.unread,
+    required this.onAction,
+    this.actionLabel,
+  });
+
+  final HeroIcons icon;
+  final String title;
+  final String message;
+  final String? actionLabel;
+  final bool unread;
+  final VoidCallback onAction;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: unread ? const Color(0xFFEAF4F3) : const Color(0xFFF3F3F3),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: unread ? Border.all(color: const Color(0xFFC8DEDB)) : null,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            width: 44,
+            height: 44,
+            decoration: const BoxDecoration(
+              color: Color(0xFFE3E3E3),
+              shape: BoxShape.circle,
+            ),
+            child: Center(
+              child: HeroIcon(icon, size: 21, color: AppColors.secondary),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Text(
+                        title,
+                        style: AppText.subheadEm.copyWith(
+                          color: AppColors.cardInk,
+                        ),
+                      ),
+                    ),
+                    if (unread)
+                      Container(
+                        width: 7,
+                        height: 7,
+                        margin: const EdgeInsets.only(top: 6, left: 8),
+                        decoration: const BoxDecoration(
+                          color: AppColors.cardInk,
+                          shape: BoxShape.circle,
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 3),
+                Text(
+                  message,
+                  style: AppText.footnote.copyWith(color: AppColors.gray),
+                ),
+                if (actionLabel != null) ...[
+                  const SizedBox(height: 10),
+                  TextButton(
+                    onPressed: onAction,
+                    style: TextButton.styleFrom(
+                      foregroundColor: Colors.white,
+                      backgroundColor: AppColors.teal,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 11,
+                      ),
+                      minimumSize: const Size(0, 40),
+                      shape: const StadiumBorder(),
+                    ),
+                    child: Text(
+                      actionLabel!,
+                      style: AppText.caption1Em.copyWith(color: Colors.white),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
 
 void _handleQuickAction(BuildContext context, String label) {

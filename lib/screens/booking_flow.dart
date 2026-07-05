@@ -3,6 +3,7 @@ import 'package:heroicons/heroicons.dart';
 
 import '../app_state.dart';
 import '../models.dart';
+import '../motion.dart';
 import '../theme.dart';
 import '../widgets/category_grid.dart' show facilityHeroTag;
 import '../widgets/flow_ui.dart';
@@ -40,14 +41,61 @@ const _slots = [
   '19:00–21:00',
 ];
 
+/// A single resident review shown on a facility's detail screen.
+typedef _Review = ({String name, String unit, String comment, double rating});
+
+/// A single house rule: short text plus an icon so the rules read as
+/// scannable cards instead of a plain checklist.
+typedef _Rule = ({String text, HeroIcons icon});
+
+/// Busy-ness level (0-1) per entry in [_slots], split by day type since a
+/// facility like a pool runs noticeably busier on weekends.
+typedef _BusyPattern = ({List<double> weekday, List<double> weekend});
+
 /// Booking metadata derived from a facility's name; the category feed only
-/// carries title/subtitle/image, so richer booking context is inferred here.
+/// carries title/subtitle/images, so richer booking context is inferred here.
+///
+/// [rules], [rating], [reviewCount], [reviews], and [busyLevels] are
+/// optional: most facilities only have the baseline fields below, and their
+/// sections simply don't render until that facility gets richer content.
 typedef _Meta = ({
   String capacity,
   List<String> amenities,
   String about,
   bool bookable,
+  List<_Rule>? rules,
+  double? rating,
+  int? reviewCount,
+  List<_Review>? reviews,
+  _BusyPattern? busyLevels,
 });
+
+/// Best-effort icon for an amenity label, matched by keyword so new
+/// amenities added to any facility still get a sensible icon for free.
+HeroIcons _amenityIcon(String label) {
+  final l = label.toLowerCase();
+  if (l.contains('lane')) return HeroIcons.arrowsRightLeft;
+  if (l.contains('sun') || l.contains('deck')) return HeroIcons.sun;
+  if (l.contains('shower') || l.contains('locker')) return HeroIcons.lockClosed;
+  if (l.contains('lifeguard')) return HeroIcons.lifebuoy;
+  if (l.contains('cardio') || l.contains('weight') || l.contains('power')) {
+    return HeroIcons.bolt;
+  }
+  if (l.contains('class')) return HeroIcons.userGroup;
+  if (l.contains('towel')) return HeroIcons.sparkles;
+  if (l.contains('sound')) return HeroIcons.speakerWave;
+  if (l.contains('projector')) return HeroIcons.presentationChartBar;
+  if (l.contains('catering')) return HeroIcons.cake;
+  if (l.contains('parking')) return HeroIcons.truck;
+  if (l.contains('floor')) return HeroIcons.homeModern;
+  if (l.contains('light')) return HeroIcons.lightBulb;
+  if (l.contains('net') || l.contains('equipment')) {
+    return HeroIcons.wrenchScrewdriver;
+  }
+  if (l.contains('seat')) return HeroIcons.userGroup;
+  if (l.contains('stage')) return HeroIcons.musicalNote;
+  return HeroIcons.checkBadge;
+}
 
 _Meta _metaFor(String name) {
   final n = name.toLowerCase();
@@ -59,6 +107,51 @@ _Meta _metaFor(String name) {
           'A resort-style pool for residents. Book a lane for lap swimming '
           'or a poolside cabana for the family.',
       bookable: true,
+      rules: const [
+        (text: 'Shower before entering the pool', icon: HeroIcons.eyeDropper),
+        (
+          text: 'Children under 12 must be accompanied by an adult',
+          icon: HeroIcons.userGroup,
+        ),
+        (text: 'No glass containers poolside', icon: HeroIcons.noSymbol),
+        (
+          text: 'Swim caps recommended for long hair',
+          icon: HeroIcons.lifebuoy,
+        ),
+      ],
+      rating: 4.8,
+      reviewCount: 3,
+      reviews: const [
+        (
+          name: 'Widya S.',
+          unit: 'New Park Avenue · AD/23',
+          comment:
+              'Lanes are never crowded before 9am, great for a proper swim '
+              'before work.',
+          rating: 5,
+        ),
+        (
+          name: 'Bram T.',
+          unit: 'Cluster Volga · L08',
+          comment:
+              'Water is always clean and the lifeguard is attentive with kids '
+              'around.',
+          rating: 5,
+        ),
+        (
+          name: 'Nadia R.',
+          unit: 'New Park Avenue · AD/12',
+          comment: 'Gets busy on weekend afternoons, book a morning slot instead.',
+          rating: 4,
+        ),
+      ],
+      // Weekday peak matches the existing _popularSlot (index 3, 15:00–17:00)
+      // so the busy-times bar and the "Popular" chip in the slot picker
+      // agree; weekends run busier across every slot, not just the peak.
+      busyLevels: (
+        weekday: [0.2, 0.35, 0.55, 0.9, 0.7, 0.35],
+        weekend: [0.5, 0.75, 0.85, 0.95, 0.8, 0.5],
+      ),
     );
   }
   if (n.contains('gym') || n.contains('fitness')) {
@@ -69,6 +162,11 @@ _Meta _metaFor(String name) {
           'Reserve a spot in a guided small-group class or a private training '
           'slot at the fitness center.',
       bookable: true,
+      rules: null,
+      rating: null,
+      reviewCount: null,
+      reviews: null,
+      busyLevels: null,
     );
   }
   if (n.contains('hall') || n.contains('function') || n.contains('community')) {
@@ -79,6 +177,11 @@ _Meta _metaFor(String name) {
           'A versatile event space for gatherings, birthdays, and community '
           'events. Reserve a half-day or full-day block.',
       bookable: true,
+      rules: null,
+      rating: null,
+      reviewCount: null,
+      reviews: null,
+      busyLevels: null,
     );
   }
   if (n.contains('court') ||
@@ -97,6 +200,11 @@ _Meta _metaFor(String name) {
           'Book a court for a match or practice session. Evening slots include '
           'court lighting.',
       bookable: true,
+      rules: null,
+      rating: null,
+      reviewCount: null,
+      reviews: null,
+      busyLevels: null,
     );
   }
   if (n.contains('amphitheater') || n.contains('amphitheatre')) {
@@ -112,6 +220,11 @@ _Meta _metaFor(String name) {
           'An open-air venue for performances and community events. Reserve the '
           'stage for a scheduled program.',
       bookable: true,
+      rules: null,
+      rating: null,
+      reviewCount: null,
+      reviews: null,
+      busyLevels: null,
     );
   }
   return (
@@ -121,20 +234,25 @@ _Meta _metaFor(String name) {
         'This facility is open to all residents during operating hours, no '
         'reservation required.',
     bookable: false,
+    rules: null,
+    rating: null,
+    reviewCount: null,
+    reviews: null,
+    busyLevels: null,
   );
 }
 
 Future<void> openBookingFlow(
   BuildContext context, {
   required String facility,
-  required String image,
+  required List<String> images,
   required String subtitle,
 }) {
   return Navigator.of(context).push(
     MorphPageRoute(
       builder: (_) => _FacilityDetailScreen(
         facility: facility,
-        image: image,
+        images: images,
         subtitle: subtitle,
       ),
     ),
@@ -144,12 +262,12 @@ Future<void> openBookingFlow(
 class _FacilityDetailScreen extends StatefulWidget {
   const _FacilityDetailScreen({
     required this.facility,
-    required this.image,
+    required this.images,
     required this.subtitle,
   });
 
   final String facility;
-  final String image;
+  final List<String> images;
   final String subtitle;
 
   @override
@@ -166,6 +284,18 @@ class _FacilityDetailScreenState extends State<_FacilityDetailScreen>
   @override
   Duration get revealDuration => const Duration(milliseconds: 950);
 
+  final _galleryController = PageController();
+  int _galleryPage = 0;
+
+  // 0 = weekday, 1 = weekend, for the "Busy times" section.
+  int _busyDay = 0;
+
+  @override
+  void dispose() {
+    _galleryController.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final meta = _metaFor(widget.facility);
@@ -174,34 +304,49 @@ class _FacilityDetailScreenState extends State<_FacilityDetailScreen>
     // as a handful of deliberate beats, matching how Wise/Airbnb reveal
     // detail content, rather than a flood of individually-timed rows.
     final sections = [
-      Text(widget.facility, style: AppText.title2Em),
       Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              const HeroIcon(HeroIcons.clock, size: 16, color: AppColors.gray),
+              Expanded(
+                child: Text(widget.facility, style: AppText.title2Em),
+              ),
+              if (meta.rating != null) ...[
+                const SizedBox(width: 8),
+                _RatingBadge(
+                  rating: meta.rating!,
+                  reviewCount: meta.reviewCount,
+                ),
+              ],
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              const HeroIcon(HeroIcons.clock, size: 17, color: AppColors.gray),
               const SizedBox(width: 6),
               Expanded(
                 child: Text(
                   widget.subtitle,
-                  style: AppText.footnote.copyWith(color: AppColors.gray),
+                  style: AppText.subhead.copyWith(color: AppColors.gray),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Row(
             children: [
               const HeroIcon(
                 HeroIcons.userGroup,
-                size: 16,
+                size: 17,
                 color: AppColors.gray,
               ),
               const SizedBox(width: 6),
               Text(
                 meta.capacity,
-                style: AppText.footnote.copyWith(color: AppColors.gray),
+                style: AppText.subhead.copyWith(color: AppColors.gray),
               ),
             ],
           ),
@@ -218,32 +363,102 @@ class _FacilityDetailScreenState extends State<_FacilityDetailScreen>
           ),
         ],
       ),
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text("What's included", style: AppText.headline),
-          const SizedBox(height: 10),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
+      if (meta.busyLevels != null)
+        _SectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              for (final a in meta.amenities)
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 8,
+              Row(
+                children: [
+                  Expanded(
+                    child: Text('Busy times', style: AppText.headline),
                   ),
-                  decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: AppColors.line),
+                  _DayToggle(
+                    active: _busyDay,
+                    onChanged: (i) => setState(() => _busyDay = i),
                   ),
-                  child: Text(a, style: AppText.footnote),
-                ),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'Based on typical resident activity, so you can pick a '
+                'quieter slot.',
+                style: AppText.footnote.copyWith(color: AppColors.gray),
+              ),
+              const SizedBox(height: 12),
+              _BusyTimesChart(
+                levels: _busyDay == 0
+                    ? meta.busyLevels!.weekday
+                    : meta.busyLevels!.weekend,
+                labels: _slots,
+              ),
             ],
           ),
-        ],
+        ),
+      _SectionCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text("What's included", style: AppText.headline),
+            const SizedBox(height: 12),
+            SizedBox(
+              height: 44,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                itemCount: meta.amenities.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 8),
+                itemBuilder: (_, i) => _AmenityChip(label: meta.amenities[i]),
+              ),
+            ),
+          ],
+        ),
       ),
+      if (meta.rules != null)
+        _SectionCard(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('House rules', style: AppText.headline),
+              const SizedBox(height: 12),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final cardWidth = (constraints.maxWidth - 10) / 2;
+                  return Wrap(
+                    spacing: 10,
+                    runSpacing: 10,
+                    children: [
+                      for (final rule in meta.rules!)
+                        SizedBox(
+                          width: cardWidth,
+                          child: _RuleCard(rule: rule),
+                        ),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      if (meta.reviews != null && meta.reviews!.isNotEmpty)
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Text('Resident reviews', style: AppText.headline),
+                const Spacer(),
+                if (meta.rating != null)
+                  Text(
+                    '${meta.rating!.toStringAsFixed(1)} '
+                    '(${meta.reviewCount ?? meta.reviews!.length})',
+                    style: AppText.footnote.copyWith(color: AppColors.gray),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            for (final review in meta.reviews!) _ReviewCard(review: review),
+          ],
+        ),
     ];
 
     return Scaffold(
@@ -258,9 +473,45 @@ class _FacilityDetailScreenState extends State<_FacilityDetailScreen>
                   width: double.infinity,
                   child: HeroMorph(
                     tag: facilityHeroTag(widget.facility),
-                    child: RevealImage(widget.image),
+                    // The hero flight only ever shows the resting first
+                    // frame; the gallery itself becomes interactive once
+                    // the flight settles, so wrapping it here is safe.
+                    child: widget.images.length > 1
+                        ? PageView.builder(
+                            controller: _galleryController,
+                            itemCount: widget.images.length,
+                            onPageChanged: (i) =>
+                                setState(() => _galleryPage = i),
+                            itemBuilder: (_, i) => RevealImage(widget.images[i]),
+                          )
+                        : RevealImage(widget.images.first),
                   ),
                 ),
+                if (widget.images.length > 1)
+                  Positioned(
+                    left: 0,
+                    right: 0,
+                    bottom: 12,
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        for (var i = 0; i < widget.images.length; i++)
+                          AnimatedContainer(
+                            duration: AppDuration.base,
+                            curve: AppCurve.emphasized,
+                            margin: const EdgeInsets.symmetric(horizontal: 2),
+                            width: i == _galleryPage ? 16 : 5,
+                            height: 5,
+                            decoration: BoxDecoration(
+                              color: i == _galleryPage
+                                  ? Colors.white
+                                  : Colors.white.withValues(alpha: 0.5),
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 Positioned(
                   top: MediaQuery.of(context).padding.top + 8,
                   left: 12,
@@ -274,7 +525,7 @@ class _FacilityDetailScreenState extends State<_FacilityDetailScreen>
               padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
               child: StaggeredReveal(
                 animation: revealController,
-                spacing: 20,
+                spacing: 16,
                 // Materialize almost in place: crisp beats, soft blur
                 // sharpening, barely any travel.
                 itemFraction: 0.5,
@@ -294,10 +545,10 @@ class _FacilityDetailScreenState extends State<_FacilityDetailScreen>
                     crossAxisAlignment: CrossAxisAlignment.start,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text('Free', style: AppText.headline),
+                      Text('Free', style: AppText.title3Em),
                       Text(
                         'Resident booking',
-                        style: AppText.caption1.copyWith(color: AppColors.gray),
+                        style: AppText.footnote.copyWith(color: AppColors.gray),
                       ),
                     ],
                   ),
@@ -310,7 +561,7 @@ class _FacilityDetailScreenState extends State<_FacilityDetailScreen>
                         MorphPageRoute(
                           builder: (_) => _BookingScreen(
                             facility: widget.facility,
-                            image: widget.image,
+                            image: widget.images.first,
                           ),
                         ),
                       ),
@@ -957,6 +1208,294 @@ class MyBookingsScreen extends StatelessWidget {
             },
           );
         },
+      ),
+    );
+  }
+}
+
+/// Bordered white card that groups one section's content, so the detail
+/// screen reads as a stack of distinct chunks instead of one long scroll.
+class _SectionCard extends StatelessWidget {
+  const _SectionCard({required this.child});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: child,
+    );
+  }
+}
+
+/// One amenity in the horizontally-scrolling "What's included" strip: an
+/// icon plus label, so the list reads faster than plain text pills and
+/// signals there may be more to scroll to.
+class _AmenityChip extends StatelessWidget {
+  const _AmenityChip({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          HeroIcon(_amenityIcon(label), size: 18, color: AppColors.teal),
+          const SizedBox(width: 8),
+          Text(label, style: AppText.subhead),
+        ],
+      ),
+    );
+  }
+}
+
+/// Two-way Weekday/Weekend segmented control for the busy-times chart.
+class _DayToggle extends StatelessWidget {
+  const _DayToggle({required this.active, required this.onChanged});
+
+  final int active;
+  final ValueChanged<int> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget segment(String label, int index) {
+      final isActive = active == index;
+      return GestureDetector(
+        onTap: () => onChanged(index),
+        child: AnimatedContainer(
+          duration: AppDuration.quick,
+          curve: AppCurve.enter,
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          decoration: BoxDecoration(
+            color: isActive ? AppColors.teal : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Text(
+            label,
+            style: AppText.caption1Em.copyWith(
+              color: isActive ? Colors.white : AppColors.gray,
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [segment('Weekday', 0), segment('Weekend', 1)],
+      ),
+    );
+  }
+}
+
+/// One house rule, presented as an icon-led card in a two-column grid
+/// rather than a plain checklist row.
+class _RuleCard extends StatelessWidget {
+  const _RuleCard({required this.rule});
+
+  final _Rule rule;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          HeroIcon(rule.icon, size: 22, color: AppColors.teal),
+          const SizedBox(height: 8),
+          Text(
+            rule.text,
+            style: AppText.subhead.copyWith(color: AppColors.gray),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Compact star rating pill, shown next to a facility's title.
+class _RatingBadge extends StatelessWidget {
+  const _RatingBadge({required this.rating, this.reviewCount});
+
+  final double rating;
+  final int? reviewCount;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const HeroIcon(
+            HeroIcons.star,
+            style: HeroIconStyle.solid,
+            size: 14,
+            color: Color(0xFFF5A623),
+          ),
+          const SizedBox(width: 4),
+          Text(rating.toStringAsFixed(1), style: AppText.footnoteEm),
+          if (reviewCount != null) ...[
+            const SizedBox(width: 3),
+            Text(
+              '($reviewCount)',
+              style: AppText.caption1.copyWith(color: AppColors.gray),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+/// Bar chart of relative busy-ness per slot, so residents can pick a
+/// quieter time before they even open the schedule step.
+class _BusyTimesChart extends StatelessWidget {
+  const _BusyTimesChart({required this.levels, required this.labels});
+
+  final List<double> levels;
+  final List<String> labels;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 72,
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          for (var i = 0; i < levels.length; i++)
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 3),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.end,
+                  children: [
+                    Container(
+                      height: 44 * levels[i].clamp(0.08, 1.0),
+                      decoration: BoxDecoration(
+                        color: levels[i] >= 0.75
+                            ? AppColors.red.withValues(alpha: 0.55)
+                            : AppColors.teal.withValues(alpha: 0.35),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      // The slot label's start time is enough context here;
+                      // the full range is already spelled out in the
+                      // schedule step below.
+                      labels[i].split('–').first,
+                      style: AppText.caption1.copyWith(color: AppColors.gray),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A single resident review row: initials avatar, name/unit, stars, comment.
+class _ReviewCard extends StatelessWidget {
+  const _ReviewCard({required this.review});
+
+  final _Review review;
+
+  @override
+  Widget build(BuildContext context) {
+    final initials = review.name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .map((w) => w.isEmpty ? '' : w[0])
+        .take(2)
+        .join()
+        .toUpperCase();
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CircleAvatar(
+            radius: 18,
+            backgroundColor: AppColors.teal,
+            child: Text(
+              initials,
+              style: AppText.caption1Em.copyWith(color: Colors.white),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(review.name, style: AppText.subheadEm),
+                    ),
+                    for (var i = 0; i < 5; i++)
+                      HeroIcon(
+                        HeroIcons.star,
+                        style: HeroIconStyle.solid,
+                        size: 13,
+                        color: i < review.rating.round()
+                            ? const Color(0xFFF5A623)
+                            : AppColors.line,
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  review.unit,
+                  style: AppText.footnote.copyWith(color: AppColors.gray),
+                ),
+                const SizedBox(height: 6),
+                Text(
+                  review.comment,
+                  style: AppText.subhead.copyWith(color: AppColors.gray),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
