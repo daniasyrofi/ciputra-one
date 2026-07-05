@@ -293,7 +293,10 @@ class _HomeHeader extends StatelessWidget {
             pressedScale: 0.98,
             child: Column(
               children: [
-                Text('CURRENT LOCATION', style: AppText.caption1),
+                Text(
+                  'CURRENT LOCATION',
+                  style: AppText.label.copyWith(color: AppColors.secondary),
+                ),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -360,10 +363,9 @@ class _HomeHeader extends StatelessWidget {
                       ),
                       child: Text(
                         '${state.unreadCount}',
-                        style: AppText.footnoteEm.copyWith(
+                        style: AppText.caption1Em.copyWith(
                           color: Colors.white,
                           height: 1,
-                          fontSize: 12,
                         ),
                       ),
                     ),

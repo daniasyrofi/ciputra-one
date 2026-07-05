@@ -62,8 +62,7 @@ class BillsScreen extends StatelessWidget {
                   style: AppText.footnote.copyWith(color: AppColors.gray),
                 ),
                 const SizedBox(height: 16),
-                Text('IDR 1,200,000',
-                    style: AppText.title3Em.copyWith(fontSize: 24)),
+                Text('IDR 1,200,000', style: AppText.amount),
                 const SizedBox(height: 16),
                 if (!state.billPaid)
                   SizedBox(

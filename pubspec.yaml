@@ -26,13 +26,21 @@ flutter:
     - assets/images/
 
   fonts:
-    - family: Inter
+    # SF Pro, subset to Latin + figures (tnum kept for tabular amounts).
+    # Text optical size below 20pt, Display at 20pt and above.
+    - family: SF Pro Text
       fonts:
-        - asset: assets/fonts/Inter-Regular.otf
+        - asset: assets/fonts/SF-Pro-Text-Regular.otf
           weight: 400
-        - asset: assets/fonts/Inter-Medium.otf
+        - asset: assets/fonts/SF-Pro-Text-Medium.otf
           weight: 500
-        - asset: assets/fonts/Inter-SemiBold.otf
+        - asset: assets/fonts/SF-Pro-Text-Semibold.otf
           weight: 600
-        - asset: assets/fonts/Inter-Bold.otf
+    - family: SF Pro Display
+      fonts:
+        - asset: assets/fonts/SF-Pro-Display-Regular.otf
+          weight: 400
+        - asset: assets/fonts/SF-Pro-Display-Semibold.otf
+          weight: 600
+        - asset: assets/fonts/SF-Pro-Display-Bold.otf
           weight: 700

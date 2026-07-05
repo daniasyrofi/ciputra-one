@@ -369,9 +369,13 @@ class HeroUnitCard extends StatelessWidget {
                           children: [
                             Text(
                               unit.badge,
-                              style: AppText.caption2Em.copyWith(
-                                fontSize: 8,
+                              // Caps label token scaled to the chip: never
+                              // below 10px (legibility floor), tracking
+                              // held at +6% of the size.
+                              style: AppText.label.copyWith(
+                                fontSize: 10,
                                 height: 1,
+                                letterSpacing: 0.6,
                                 color: Colors.white,
                               ),
                             ),

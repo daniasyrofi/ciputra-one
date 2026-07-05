@@ -91,11 +91,13 @@ class AppShadow {
 }
 
 /// iOS type ramp per Apple HIG (size / leading / tracking), rendered in
-/// Inter as the closest bundled stand-in for SF Pro. "Emphasized" = w600.
+/// SF Pro itself, the typeface those tracking values are specified for.
+/// "Emphasized" = w600.
 class AppText {
   AppText._();
 
-  static const _family = 'Inter';
+  static const _text = 'SF Pro Text';
+  static const _display = 'SF Pro Display';
 
   static TextStyle _style(
     double size,
@@ -104,12 +106,17 @@ class AppText {
     FontWeight weight,
   ) =>
       TextStyle(
-        fontFamily: _family,
+        // SF Pro switches optical size at 20pt, Apple's own rule: Text
+        // below it, Display at and above it.
+        fontFamily: size >= 20 ? _display : _text,
         fontSize: size,
         height: leading / size,
         letterSpacing: tracking,
         fontWeight: weight,
         color: AppColors.ink,
+        // Center text in its line box; the Flutter default distribution
+        // hangs UI text slightly high inside pills and buttons.
+        leadingDistribution: TextLeadingDistribution.even,
       );
 
   static final caption2 = _style(11, 13, 0.06, FontWeight.w400);
@@ -135,4 +142,15 @@ class AppText {
   static final title1 = _style(26, 32, -0.4, FontWeight.w700);
   static final largeTitle = _style(28, 34, -0.42, FontWeight.w700);
   static final display = _style(32, 38, -0.5, FontWeight.w700);
+
+  /// All-caps microcopy: section eyebrows, status badges. Uppercase set at
+  /// small sizes always takes positive tracking (+5-6%) to stay legible;
+  /// caps are drawn to sit next to lowercase, not each other.
+  static final label = _style(11, 13, 0.66, FontWeight.w600);
+
+  /// Money and other figures that update in place: tabular (fixed-width)
+  /// numerals so digits align and never jiggle as values change.
+  static final amount = _style(24, 30, -0.3, FontWeight.w700).copyWith(
+    fontFeatures: const [FontFeature.tabularFigures()],
+  );
 }
